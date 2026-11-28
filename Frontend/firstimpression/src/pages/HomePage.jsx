@@ -14,6 +14,18 @@ export default function HomePage() {
 
   return (
     <>
+      <title>
+        First Impression — Free AI Resume Builder | Tailor Resume to Job
+        Description in Minutes
+      </title>
+      <meta
+        name="description"
+        content="Create a free ATS-friendly resume in minutes with First Impression. Use AI to tailor and alter your resume for any job description, preview live, and export to PDF instantly."
+      />
+      <link
+        rel="canonical"
+        href="https://firstimpression.live/"
+      />
       <SplashScreen onComplete={() => setIsSplashFinished(true)} />
       <Navbar isSplashFinished={isSplashFinished} />
       <Hero isSplashFinished={isSplashFinished} />

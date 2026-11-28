@@ -8,11 +8,9 @@ import MyResumesTab from "./MyResumes";
 import TemplatesTab from "./Templates";
 import AtsScoreTab from "./ATSScore";
 
-import { jobApi } from "../services/jobApi";
 import { routes } from "../routes/routes";
 import { fetchUserProfile } from "../redux/thunks/profileThunks";
-import { AlertCircle, ArrowRight, X } from "lucide-react";
-import { setProfile } from "../redux/slices/profileSlice";
+import { AlertCircle, ArrowRight } from "lucide-react";
 
 const DashboardPage = ({ initialTab }) => {
   const location = useLocation();
@@ -29,8 +27,7 @@ const DashboardPage = ({ initialTab }) => {
   };
 
   const [activeTab, setActiveTab] = useState(getInitialTab);
-  const [dailyJob, setDailyJob] = useState(null);
- 
+
   const isProfile = Boolean(
     profile?.personalInformation || profile?.projects?.length > 0,
   );
@@ -39,19 +36,9 @@ const DashboardPage = ({ initialTab }) => {
     setActiveTab(getInitialTab());
   }, [location.pathname, location.state, initialTab]);
 
-  // useEffect(() => {
-  //   jobApi.getDailyJob().then((data) => {
-  //     if (data) {
-  //       setDailyJob(data);
-  //     }
-  //   });
-  // }, []);
-
-
-
-useEffect(() => {
-dispatch(fetchUserProfile());
-}, [dispatch]); 
+  useEffect(() => {
+    dispatch(fetchUserProfile());
+  }, [dispatch]);
 
   const currentDate = new Date().toLocaleDateString("en-US", {
     weekday: "long",
@@ -79,7 +66,7 @@ dispatch(fetchUserProfile());
 
       <DashboardLayout activeTab={activeTab} setActiveTab={setActiveTab}>
         <div className="space-y-10 pb-16 pt-6">
-          {isProfile === false && (
+          {(isProfile === false && user) && (
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 rounded-2xl p-4 sm:p-5 mb-8 shadow-sm transition-all duration-300">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 {/* Icon + Message */}
@@ -132,7 +119,7 @@ dispatch(fetchUserProfile());
           {/* TAB CONTENT */}
           {activeTab === "My Resumes" && <MyResumesTab />}
 
-          {activeTab === "Templates" && <TemplatesTab dailyJob={dailyJob} />}
+          {activeTab === "Templates" && <TemplatesTab />}
 
           {activeTab === "ATS Score" && <AtsScoreTab />}
         </div>

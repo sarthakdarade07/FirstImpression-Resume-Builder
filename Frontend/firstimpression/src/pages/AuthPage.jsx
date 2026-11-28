@@ -8,6 +8,8 @@ import OtpVerification from "../components/authpage/OtpVerification";
 import ChangePassword from "../components/authpage/ChangePassword";
 import SuccessToast from "../components/notifications/SuccessToast";
 import { routes } from "../routes/routes";
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
 
 const AuthPage = () => {
   const location = useLocation();
@@ -48,107 +50,114 @@ const AuthPage = () => {
 
   return (
     // We make this relative and hidden overflow so the animations don't cause scrollbars
-    <div className="relative min-h-screen bg-gray-100 overflow-hidden">
-      {showToast && (
-        <SuccessToast
-          message="Email Verified Successfully! Please log in."
-          onClose={() => setShowToast(false)}
-        />
-      )}
-      {/* mode="wait" ensures the old page fades out completely BEFORE the new one fades in */}
-      <AnimatePresence mode="wait">
-        {currentView === "login" && (
-          <motion.div
-            key="login"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full">
-            <Login
-              onNavigateToSignUp={() => navigate(routes.SIGNUP)}
-              onNavigateToForgotPassword={() => navigate(routes.FORGOT_PASSWORD)}
-            />
-          </motion.div>
+    <>
+      <Navbar />
+      <div className="relative min-h-screen bg-gray-100 overflow-hidden">
+        {showToast && (
+          <SuccessToast
+            message="Email Verified Successfully! Please log in."
+            onClose={() => setShowToast(false)}
+          />
         )}
-        
-        {currentView === "signup" && (
-          <motion.div
-            key="signup"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full">
-            <SignUp
-              onNavigateToLogin={() => navigate(routes.SIGNIN)}
-              redirectTo={routes.DASHBOARD}
-            />
-          </motion.div>
-        )}
-
-        {currentView === "forgotPassword" && (
-          <motion.div
-            key="forgotPassword"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full">
-            <ForgotPassword
-              onBackToLogin={() => navigate(routes.SIGNIN)}
-              redirectTo={routes.DASHBOARD}
-            />
-          </motion.div>
-        )}
-
-        {currentView === "otp" && (
-          <motion.div
-            key="otp"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full">
-            <OtpVerification
-              email={location.state?.email || resetEmail}
-              mode={location.state?.mode || "verify-email"}
-              onBack={() => navigate(routes.SIGNIN)}
-              onSuccess={(data) => {
-                if (location.state?.mode === "forgot-password" || data?.otp) {
-                  const targetEmail = data?.email || location.state?.email || resetEmail;
-                  const targetOtp = data?.otp || "";
-                  setResetEmail(targetEmail);
-                  setResetOtp(targetOtp);
-                  navigate(routes.CHANGE_PASSWORD, {
-                    state: { email: targetEmail, otp: targetOtp },
-                  });
-                } else {
-                  navigate(routes.SIGNIN + "?verified=true");
+        {/* mode="wait" ensures the old page fades out completely BEFORE the new one fades in */}
+        <AnimatePresence mode="wait">
+          {currentView === "login" && (
+            <motion.div
+              key="login"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="absolute inset-0 w-full h-full">
+              <Login
+                onNavigateToSignUp={() => navigate(routes.SIGNUP)}
+                onNavigateToForgotPassword={() =>
+                  navigate(routes.FORGOT_PASSWORD)
                 }
-              }}
-            />
-          </motion.div>
-        )}
+              />
+            </motion.div>
+          )}
 
-        {currentView === "changePassword" && (
-          <motion.div
-            key="changePassword"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            className="absolute inset-0 w-full h-full">
-            <ChangePassword
-              email={location.state?.email || resetEmail}
-              otp={location.state?.otp || resetOtp}
-              onBackToLogin={() => navigate(routes.SIGNIN)}
-              redirectTo={routes.DASHBOARD}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+          {currentView === "signup" && (
+            <motion.div
+              key="signup"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="absolute inset-0 w-full h-full">
+              <SignUp
+                onNavigateToLogin={() => navigate(routes.SIGNIN)}
+                redirectTo={routes.DASHBOARD}
+              />
+            </motion.div>
+          )}
+
+          {currentView === "forgotPassword" && (
+            <motion.div
+              key="forgotPassword"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="absolute inset-0 w-full h-full">
+              <ForgotPassword
+                onBackToLogin={() => navigate(routes.SIGNIN)}
+                redirectTo={routes.DASHBOARD}
+              />
+            </motion.div>
+          )}
+
+          {currentView === "otp" && (
+            <motion.div
+              key="otp"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="absolute inset-0 w-full h-full">
+              <OtpVerification
+                email={location.state?.email || resetEmail}
+                mode={location.state?.mode || "verify-email"}
+                onBack={() => navigate(routes.SIGNIN)}
+                onSuccess={(data) => {
+                  if (location.state?.mode === "forgot-password" || data?.otp) {
+                    const targetEmail =
+                      data?.email || location.state?.email || resetEmail;
+                    const targetOtp = data?.otp || "";
+                    setResetEmail(targetEmail);
+                    setResetOtp(targetOtp);
+                    navigate(routes.CHANGE_PASSWORD, {
+                      state: { email: targetEmail, otp: targetOtp },
+                    });
+                  } else {
+                    navigate(routes.SIGNIN + "?verified=true");
+                  }
+                }}
+              />
+            </motion.div>
+          )}
+
+          {currentView === "changePassword" && (
+            <motion.div
+              key="changePassword"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="absolute inset-0 w-full h-full">
+              <ChangePassword
+                email={location.state?.email || resetEmail}
+                otp={location.state?.otp || resetOtp}
+                onBackToLogin={() => navigate(routes.SIGNIN)}
+                redirectTo={routes.DASHBOARD}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <Footer/>
+    </>
   );
 };
 

@@ -3,23 +3,17 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
-  Printer,
   Download,
   Eye,
   Check,
   User,
-  LayoutTemplate,
-  Layers,
   Sparkles,
   Loader2,
   FileText,
   ExternalLink,
   CheckCircle2,
   Edit3,
-  Maximize2,
-  Save,
-  ChevronLeft,
-  ChevronRight
+  Save
 } from 'lucide-react';
 import { routes } from '../routes/routes';
 import logo from '../assets/promotional/Firstimpression_icon_logo_copy.png';
@@ -27,11 +21,13 @@ import UserMenu from '../components/dashboard/UserMenu';
 import {
   TemplateRenderer,
   useTemplateRenderer,
-  sampleResumeData
+  sampleResumeData,
+  HtmlTemplateEngine,
+  TemplateCssManager,
 } from '../components/templates';
+import templateBaseCssRaw from '../components/templates/styles/template-base.css?raw';
 import { ResumeEditorPanel } from '../components/resume';
 import { resumeApi, transformProfileToResumeData } from '../services/resumeApi';
-import { printResumeHTML } from '../utils/printResume';
 import {
   setCurrentResume,
   mergeAlteredResume,
@@ -52,7 +48,6 @@ export default function ResumeStudioPage() {
   const resumeId = searchParams.get('resumeId');
   const editParam = searchParams.get('edit');
   const previewParam = searchParams.get('preview');
-  const [isOpen,setIsOpen] = useState(false);
   // Explicit editing state tracking to ensure instant UI transitions
   const [isEditingMode, setIsEditingMode] = useState(editParam === 'true');
 
@@ -83,6 +78,7 @@ export default function ResumeStudioPage() {
   const [isEditorOpen, setIsEditorOpen] = useState(editParam === 'true' || !isPreviewMode);
   const [isLoadingResume, setIsLoadingResume] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
   const [showToast, setShowToast] = useState(false);
@@ -318,26 +314,60 @@ export default function ResumeStudioPage() {
       handleUseThisTemplate();
     }
   }, [authUser, currentTemplate]);
-  
-  const handlePrint = () => {
-    setIsUserMenuOpen(false);
-    if (resumeContainerRef.current) {
-      printResumeHTML(resumeContainerRef.current, resumeTitle || 'My Resume');
+
+  const handleDownloadPdf = async () => {
+    if (!currentTemplate) return;
+
+    if (!authUser) {
+      const returnUrl = encodeURIComponent(
+        `${routes.RESUME}?template=${currentTemplate?.slug || activeSlug}&autoUse=true`,
+      );
+      navigate(`${routes.SIGNIN}?redirect=${returnUrl}`);
+      return;
+    }
+
+    setIsDownloadingPdf(true);
+    try {
+      const slug = currentTemplate.slug || activeSlug || 'default';
+      const htmlCode = currentTemplate.htmlCode || currentTemplate.htmlContent || currentTemplate.html || '';
+      const cssText = currentTemplate.cssText || currentTemplate.css || '';
+
+      const compiledInnerHtml = HtmlTemplateEngine.compile(htmlCode, activeResumeData);
+      const wrappedHtml = `<div class="resume-viewport template-${slug}">${compiledInnerHtml}</div>`;
+
+      const desktopBaseCss = templateBaseCssRaw.split(/@media\s+screen/i)[0];
+      const scopedTemplateCss = TemplateCssManager.scopeCss(cssText, `template-${slug}`);
+      const pdfExportCss = `${desktopBaseCss}\n${scopedTemplateCss}\n.resume-viewport { display: block !important; }\n.resume-page { box-shadow: none !important; margin: 0 !important; min-height: auto !important; }`;
+
+      const desiredName = (resumeTitle || loadedResume?.title || currentTemplate?.name || 'resume').trim();
+      const pdfBlob = await resumeApi.exportResumePdf({
+        html: wrappedHtml,
+        css: pdfExportCss,
+        fileName: desiredName,
+      });
+
+      const blobUrl = window.URL.createObjectURL(new Blob([pdfBlob], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      const safeFileName = desiredName.replace(/\.pdf$/i, '').replace(/[^a-zA-Z0-9._-]/g, '_') || 'resume';
+      link.setAttribute('download', `${safeFileName}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(blobUrl);
+
+      setToastMessage('Resume PDF downloaded!');
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3500);
+    } catch (err) {
+      console.error('Failed to download PDF:', err);
+      setToastMessage('Failed to generate PDF. Please try again.');
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3500);
+    } finally {
+      setIsDownloadingPdf(false);
     }
   };
-
-  // Keyboard shortcut listener to ensure menus are closed when printing
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
-        e.preventDefault();
-        handlePrint();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
 
   const handleToggleJdDrawer = () => {
     setIsJdDrawerOpen((prev) => !prev);
@@ -346,7 +376,7 @@ export default function ResumeStudioPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans selection:bg-theme-red-start/20 selection:text-theme-red">
       {/* Top Navigation & Controls Toolbar */}
-      <header className="bg-white/90 backdrop-blur-xl border-b border-gray-200/80 sticky top-0 z-30 shadow-sm print-hide">
+      <header className="bg-white/90 backdrop-blur-xl border-b border-gray-200/80 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
           {/* Brand & Breadcrumbs */}
           <div className="flex items-center gap-3">
@@ -515,14 +545,21 @@ export default function ResumeStudioPage() {
               </button>
             )}
 
-            {/* Print Button */}
+            {/* Download PDF Button */}
             <button
               type="button"
-              onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold rounded-xl shadow-sm transition-all focus:ring-2 focus:ring-theme-red/20 cursor-pointer"
-              title="Print Resume">
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Print</span>
+              onClick={handleDownloadPdf}
+              disabled={isDownloadingPdf || !currentTemplate || loading || isLoadingResume}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-semibold rounded-xl shadow-sm transition-all focus:ring-2 focus:ring-theme-red/20 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Download Resume as PDF">
+              {isDownloadingPdf ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span className="hidden sm:inline">
+                {isDownloadingPdf ? "Generating..." : "Download PDF"}
+              </span>
             </button>
 
             {/* USE THIS TEMPLATE BUTTON (Prominently placed in Top Right Corner during Preview) */}
@@ -571,7 +608,7 @@ export default function ResumeStudioPage() {
 
       {/* Floating Success Toast */}
       {showToast && (
-        <div className="fixed bottom-20 right-6 z-50 flex items-center gap-3 bg-gray-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-gray-800 animate-in fade-in slide-in-from-bottom-5 duration-300 print-hide">
+        <div className="fixed bottom-20 right-6 z-50 flex items-center gap-3 bg-gray-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-gray-800 animate-in fade-in slide-in-from-bottom-5 duration-300">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <div className="text-xs sm:text-sm font-medium">{toastMessage}</div>
           <button
@@ -587,7 +624,7 @@ export default function ResumeStudioPage() {
       )}
 
       {/* Main Studio Body */}
-      <div className="flex-1 flex overflow-hidden relative print-hide">
+      <div className="flex-1 flex overflow-hidden relative">
         {/* Left Side JD Assistant Drawer Slider */}
 
         
@@ -595,7 +632,7 @@ export default function ResumeStudioPage() {
           <button 
             type="button"
             onClick={handleToggleJdDrawer}
-            className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 bg-gradient-to-r from-orange-500 via-red-500 to-rose-600 hover:from-orange-600 hover:to-rose-700 text-white rounded-full shadow-2xl hover:shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all text-xs font-bold border border-white/20 print-hide backdrop-blur-md cursor-pointer group"
+            className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 px-4 py-3 bg-gradient-to-r from-orange-500 via-red-500 to-rose-600 hover:from-orange-600 hover:to-rose-700 text-white rounded-full shadow-2xl hover:shadow-orange-500/30 hover:scale-105 active:scale-95 transition-all text-xs font-bold border border-white/20 backdrop-blur-md cursor-pointer group"
             title="Open Job Description Assistant">
             <div className="relative flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-white group-hover:rotate-12 transition-transform duration-300" />
@@ -632,7 +669,7 @@ export default function ResumeStudioPage() {
         {/* Mobile Backdrop for Resume Content Editor Drawer */}
         {isEditorOpen && (
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 lg:hidden transition-opacity print-hide"
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-30 lg:hidden transition-opacity"
             onClick={() => {
               setIsEditorOpen(false);
               resumeApi.clearActiveDraft();
@@ -643,7 +680,7 @@ export default function ResumeStudioPage() {
 
         {/* Slide-over / Split Left Resume Content Editor Drawer */}
         {isEditorOpen && (
-          <aside className="print-hide shrink-0 fixed inset-y-0 left-0 z-40 w-full sm:w-[460px] max-w-full lg:static lg:z-20 lg:w-[440px] xl:w-[480px] h-full  flex">
+          <aside className="shrink-0 fixed inset-y-0 left-0 z-40 w-full sm:w-[460px] max-w-full lg:static lg:z-20 lg:w-[440px] xl:w-[480px] h-full  flex">
             <ResumeEditorPanel
               resumeData={activeResumeData}
               onChange={(newData) => {
@@ -671,7 +708,7 @@ export default function ResumeStudioPage() {
         )}
 
         {/* Central Preview Stage (Screen Only) */}
-        <main className="resume-screen-preview flex-1 overflow-auto bg-slate-200/80 p-3 sm:p-8 flex justify-center items-start relative print-hide">
+        <main className="resume-screen-preview flex-1 overflow-auto bg-slate-200/80 p-3 sm:p-8 flex justify-center items-start relative">
           {/* Quick Floating Button to Re-open Editor if closed and NOT in preview mode */}
           {!isEditorOpen && !isPreviewMode && (
             <button
@@ -682,7 +719,7 @@ export default function ResumeStudioPage() {
                 }
                 setIsEditorOpen(true);
               }}
-              className="fixed bottom-6 left-6 z-30 flex items-center gap-2 px-4 py-2.5 bg-gray-900/90 hover:bg-gray-900 text-white rounded-2xl shadow-2xl backdrop-blur-md border border-gray-800 text-xs font-bold transition-all hover:scale-105 cursor-pointer print-hide">
+              className="fixed bottom-6 left-6 z-30 flex items-center gap-2 px-4 py-2.5 bg-gray-900/90 hover:bg-gray-900 text-white rounded-2xl shadow-2xl backdrop-blur-md border border-gray-800 text-xs font-bold transition-all hover:scale-105 cursor-pointer">
               <Edit3 className="w-4 h-4 text-theme-red-start" />
               <span>Edit Details</span>
             </button>
@@ -690,7 +727,7 @@ export default function ResumeStudioPage() {
 
           {/* Floating Call-to-Action Pill in Preview Mode */}
           {isPreviewMode && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-5 py-2.5 bg-gray-900/90 hover:bg-gray-900 text-white rounded-2xl shadow-2xl backdrop-blur-md border border-gray-800 print-hide transition-all">
+            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-5 py-2.5 bg-gray-900/90 hover:bg-gray-900 text-white rounded-2xl shadow-2xl backdrop-blur-md border border-gray-800 transition-all">
               <div className="flex items-center gap-2 text-xs text-gray-300">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span>

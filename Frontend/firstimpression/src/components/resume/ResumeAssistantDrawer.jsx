@@ -390,7 +390,7 @@ export default function ResumeAssistantDrawer({
       {/* Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0  z-40 lg:bg-transparent lg:pointer-events-none transition-opacity duration-300 print-hide"
+          className="fixed inset-0  z-40 lg:bg-transparent lg:pointer-events-none transition-opacity duration-300"
           onClick={onToggle}
           aria-hidden="true"
         />
@@ -398,7 +398,7 @@ export default function ResumeAssistantDrawer({
 
       {/* Drawer */}
       <aside
-        className={`fixed top-0 right-0 h-full w-[360px] sm:w-[420px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-in-out print-hide ${
+        className={`fixed top-0 right-0 h-full w-[360px] sm:w-[420px] bg-white border-l border-gray-200 shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}>
         {/* Header */}

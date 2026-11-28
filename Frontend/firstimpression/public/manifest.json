@@ -1,15 +1,16 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "First Impression",
+  "name": "First Impression — Free AI Resume Builder",
+  "description": "Build and AI-tailor ATS-friendly resumes to any job description in minutes for free.",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/Firstimpression_icon_logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
+  "theme_color": "#ef4444",
   "background_color": "#ffffff"
 }

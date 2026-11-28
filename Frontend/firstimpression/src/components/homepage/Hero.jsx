@@ -37,8 +37,7 @@ export default function Hero({ isSplashFinished = true }) {
             className="w-full lg:w-1/2 flex flex-col items-center lg:items-start text-center lg:text-left pt-10 lg:pt-0"
           >
             <div className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-red-50 border border-red-100 text-[var(--theme-red-hover)] font-medium text-sm mb-6">
-              <Sparkles size={16} />
-              <span>The #1 AI Resume Builder</span>
+              <span> AI Resume Builder</span>
             </div>
             
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-gray-900 leading-[1.15] mb-6">

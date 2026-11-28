@@ -50,26 +50,28 @@ const useSignUp = ({
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     if (e) e.preventDefault();
     if (isLoading) return;
     setErrorMsg("");
     setIsLoading(true);
+    setToastMsg("Sending verification OTP to your email...");
+    setShowToast(true);
+    setIsRegistered(true);
 
-    try {
-      await signUpApi(formData);
-      setToastMsg("Verification OTP sent to your email!");
-      setShowToast(true);
-      setIsRegistered(true);
-    } catch (err) {
-      const apiError =
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        "Something went wrong!";
-      setErrorMsg(apiError);
-    } finally {
-      setIsLoading(false);
-    }
+    signUpApi(formData)
+      .catch((err) => {
+        const apiError =
+          err.response?.data?.error ||
+          err.response?.data?.message ||
+          "Something went wrong!";
+        setIsRegistered(false);
+        setShowToast(false);
+        setErrorMsg(apiError);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   };
 
   const handleVerifyEmailOtp = async (otp) => {

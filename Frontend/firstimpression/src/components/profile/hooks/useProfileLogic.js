@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import api from "../../../apis/axios";
 import { setUser } from "../../../redux/slices/authslice";
-import { fetchEducationMetadata } from "../../../redux/slices/metadataSlice";
+import { fetchEducationMetadata } from "../../../redux/thunks/metadataThunks";
 import { fetchUserProfile } from "../../../redux/thunks/profileThunks";
 
 export const useProfileLogic = () => {

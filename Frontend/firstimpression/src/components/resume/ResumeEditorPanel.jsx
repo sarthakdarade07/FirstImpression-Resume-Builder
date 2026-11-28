@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
-import api from "../../apis/axios";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchEducationMetadata } from "../../redux/thunks/metadataThunks";
+import { fetchUserProfile } from "../../redux/thunks/profileThunks";
 import {
   User,
   FileText,
@@ -13,13 +15,9 @@ import {
   Trash2,
   Save,
   Check,
-  ChevronDown,
-  ChevronUp,
   X,
   Loader2,
-  Sparkles,
   Info,
-  ShieldCheck,
 } from "lucide-react";
 
 const TABS = [
@@ -32,6 +30,98 @@ const TABS = [
   { id: "certifications", label: "Certifications", icon: Award },
   { id: "languages", label: "Languages", icon: Globe },
 ];
+
+const formatEducationGpa = (scoreVal, scoreType = "") => {
+  const cleanScore =
+    scoreVal !== null && scoreVal !== undefined ? String(scoreVal).trim() : "";
+  if (!cleanScore) return "";
+  if (!scoreType) return cleanScore;
+  if (scoreType.toLowerCase().includes("percent") || scoreType.includes("%")) {
+    return cleanScore.endsWith("%") ? cleanScore : `${cleanScore}%`;
+  }
+  return `${cleanScore} (${scoreType})`;
+};
+
+const extractEducationScore = (edu = {}) => {
+  if (
+    edu.score !== undefined &&
+    edu.score !== null &&
+    String(edu.score).trim() !== ""
+  ) {
+    return String(edu.score).trim();
+  }
+  if (!edu.gpa) return "";
+  return String(edu.gpa)
+    .replace(/\s*\([^)]*\)\s*$/, "")
+    .replace(/%$/, "")
+    .trim();
+};
+
+const resolveEducationLevelSelection = (edu = {}, educationTypes = []) => {
+  const titles = educationTypes
+    .map((t) => String(t?.title || "").trim())
+    .filter(Boolean);
+
+  const rawLevel = (edu.educationLevel || edu.educationType || "").trim();
+  if (rawLevel) {
+    const exact = titles.find(
+      (title) => title.toLowerCase() === rawLevel.toLowerCase(),
+    );
+    if (exact) return exact;
+  }
+
+  if (edu.educationTypeId) {
+    const byId = educationTypes.find(
+      (t) => Number(t.id) === Number(edu.educationTypeId),
+    );
+    if (byId?.title) return byId.title;
+  }
+
+  const rawDegree = (edu.degree || "").trim();
+  if (!rawDegree && !rawLevel) return "";
+
+  const degreeExact = titles.find(
+    (title) => title.toLowerCase() === rawDegree.toLowerCase(),
+  );
+  if (degreeExact) return degreeExact;
+
+  const degreePrefix = titles.find((title) =>
+    rawDegree.toLowerCase().startsWith(`${title.toLowerCase()} `),
+  );
+  if (degreePrefix && !edu.educationLevel && !edu.educationType) {
+    return degreePrefix;
+  }
+
+  return "__custom__";
+};
+
+const resolveScoreTypeSelection = (edu = {}, scoreTypes = []) => {
+  if (edu.scoreType) {
+    const match = scoreTypes.find(
+      (s) =>
+        String(s?.title || "").trim().toLowerCase() ===
+        edu.scoreType.trim().toLowerCase(),
+    );
+    if (match) return match.title;
+  }
+  if (edu.scoreTypeId) {
+    const byId = scoreTypes.find(
+      (s) => Number(s.id) === Number(edu.scoreTypeId),
+    );
+    if (byId?.title) return byId.title;
+  }
+  const gpaText = String(edu.gpa || "");
+  if (gpaText.includes("%") || /percent/i.test(gpaText)) {
+    return scoreTypes.find((s) => /percent/i.test(s.title))?.title || "";
+  }
+  if (/cgpa/i.test(gpaText)) {
+    return scoreTypes.find((s) => /cgpa/i.test(s.title))?.title || "";
+  }
+  if (/\/\s*4\.0|gpa/i.test(gpaText)) {
+    return scoreTypes.find((s) => /\bgpa\b/i.test(s.title))?.title || "";
+  }
+  return "";
+};
 
 export default function ResumeEditorPanel({
   resumeData = {},
@@ -46,34 +136,24 @@ export default function ResumeEditorPanel({
 }) {
   const [activeTab, setActiveTab] = useState("personal");
   const [newSkillInput, setNewSkillInput] = useState("");
-  const [profileData, setProfileData] = useState(propProfileData);
-  const [loadingProfile, setLoadingProfile] = useState(false);
+
+  const dispatch = useDispatch();
+  const {
+    educationTypes = [],
+    scoreTypes = [],
+    loading: loadingMetadata,
+  } = useSelector((state) => state.metadata || {});
+  const reduxProfile = useSelector((state) => state.profile?.profile);
+  const profileData = propProfileData || reduxProfile;
 
   useEffect(() => {
-    if (propProfileData) {
-      setProfileData(propProfileData);
-      return;
-    }
     const token = localStorage.getItem("jwtToken");
     if (!token) return;
-
-    setLoadingProfile(true);
-    api
-      .get("/api/profile/get-profile")
-      .then((res) => {
-        const data = res.data?.message || res.data;
-        if (data) setProfileData(data);
-      })
-      .catch((err) => {
-        console.warn(
-          "Failed to load profile for resume editor:",
-          err?.message || err,
-        );
-      })
-      .finally(() => {
-        setLoadingProfile(false);
-      });
-  }, [propProfileData]);
+    dispatch(fetchEducationMetadata());
+    if (!propProfileData) {
+      dispatch(fetchUserProfile());
+    }
+  }, [dispatch, propProfileData]);
 
   const profilePersonal = profileData?.personalInformation || {};
   const profileAuth = profileData?.authResponse || {};
@@ -214,29 +294,145 @@ export default function ResumeEditorPanel({
   };
 
   // Education handlers
+  const updateEducationList = (updated) => {
+    const nextData = { ...resumeData };
+    if (resumeData?.educations) nextData.educations = updated;
+    if (resumeData?.education || !resumeData?.educations)
+      nextData.education = updated;
+    onChange(nextData);
+  };
+
   const handleEducationChange = (idx, field, value) => {
     const updated = [...education];
-    updated[idx] = { ...updated[idx], [field]: value };
-    onChange({ ...resumeData, education: updated });
+    const item = { ...updated[idx], [field]: value };
+    if (field === "fieldOfStudy" || field === "specialization") {
+      item.fieldOfStudy = value;
+      item.specialization = value;
+      const currentLevel = resolveEducationLevelSelection(
+        item,
+        educationTypes,
+      );
+      if (
+        currentLevel &&
+        currentLevel !== "__custom__" &&
+        typeof item.degree === "string" &&
+        /\s+in\s+/i.test(item.degree)
+      ) {
+        item.degree = currentLevel;
+        item.educationLevel = currentLevel;
+        item.educationType = currentLevel;
+      }
+    }
+    if (field === "institution" || field === "instituteName") {
+      item.institution = value;
+      item.instituteName = value;
+    }
+    updated[idx] = item;
+    updateEducationList(updated);
+  };
+
+  const handleEducationLevelSelect = (idx, selectedValue) => {
+    const updated = [...education];
+    const current = { ...updated[idx] };
+
+    if (selectedValue === "__custom__") {
+      current.educationLevel = "";
+      current.educationType = "";
+      current.educationTypeId = null;
+      updated[idx] = current;
+      updateEducationList(updated);
+      return;
+    }
+
+    const matchedMeta = educationTypes.find(
+      (t) =>
+        String(t?.title || "").trim().toLowerCase() ===
+        selectedValue.toLowerCase(),
+    );
+
+    if (
+      !(current.fieldOfStudy || current.specialization) &&
+      typeof current.degree === "string" &&
+      /\s+in\s+/i.test(current.degree)
+    ) {
+      const parts = current.degree.split(/\s+in\s+/i);
+      const extractedField = parts.slice(1).join(" in ").trim();
+      if (extractedField) {
+        current.fieldOfStudy = extractedField;
+        current.specialization = extractedField;
+      }
+    }
+
+    current.educationLevel = selectedValue;
+    current.educationType = selectedValue;
+    current.educationTypeId = matchedMeta?.id ?? null;
+    current.degree = selectedValue;
+
+    updated[idx] = current;
+    updateEducationList(updated);
+  };
+
+  const handleEducationScoreTypeSelect = (idx, selectedTitle) => {
+    const updated = [...education];
+    const current = { ...updated[idx] };
+    const matchedScore = scoreTypes.find(
+      (s) =>
+        String(s?.title || "").trim().toLowerCase() ===
+        String(selectedTitle || "").trim().toLowerCase(),
+    );
+    const currentScoreVal = extractEducationScore(current);
+
+    current.scoreType = selectedTitle;
+    current.scoreTypeId = matchedScore?.id ?? null;
+    current.score = currentScoreVal;
+    current.gpa = formatEducationGpa(currentScoreVal, selectedTitle);
+
+    updated[idx] = current;
+    updateEducationList(updated);
+  };
+
+  const handleEducationScoreValueChange = (idx, rawValue) => {
+    const updated = [...education];
+    const current = { ...updated[idx] };
+    const activeScoreType = resolveScoreTypeSelection(current, scoreTypes);
+
+    current.score = rawValue;
+    if (activeScoreType && !current.scoreType) {
+      current.scoreType = activeScoreType;
+    }
+    current.gpa = formatEducationGpa(rawValue, current.scoreType || "");
+
+    updated[idx] = current;
+    updateEducationList(updated);
   };
 
   const handleAddEducation = () => {
+    const defaultEducationType = educationTypes[0] || null;
+    const defaultEduTitle = defaultEducationType?.title || "";
     const newEdu = {
       id: `edu-${Date.now()}`,
-      degree: "B.S. in Computer Science",
+      educationTypeId: defaultEducationType?.id ?? null,
+      educationType: defaultEduTitle,
+      educationLevel: defaultEduTitle,
+      degree: defaultEduTitle,
+      fieldOfStudy: "Computer Science",
+      specialization: "Computer Science",
       institution: "University Name",
       location: "City, Country",
       startDate: "2020",
       endDate: "2024",
+      scoreTypeId: null,
+      scoreType: "",
+      score: "",
       gpa: "",
       highlights: [],
     };
-    onChange({ ...resumeData, education: [newEdu, ...education] });
+    updateEducationList([newEdu, ...education]);
   };
 
   const handleRemoveEducation = (idx) => {
     const updated = education.filter((_, i) => i !== idx);
-    onChange({ ...resumeData, education: updated });
+    updateEducationList(updated);
   };
 
   // Skills handlers
@@ -297,6 +493,8 @@ export default function ResumeEditorPanel({
       title: "Project Name",
       link: "https://github.com/username/project",
       projectLink: "https://github.com/username/project",
+      startDate: "",
+      endDate: "",
       technologies: ["React", "Node.js"],
       description: "Describe the problem solved, architecture, and results.",
       highlights: [],
@@ -375,7 +573,7 @@ export default function ResumeEditorPanel({
   };
 
   return (
-    <div className="w-full bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20 shrink-0 print-hide">
+    <div className="w-full bg-white border-r border-gray-200 flex flex-col h-full shadow-sm z-20 shrink-0">
       {/* Panel Top Header */}
       <div className="p-3.5 sm:p-4 border-b border-gray-100 bg-white sticky top-0 z-10 flex flex-col gap-2.5 sm:gap-3">
         <div className="flex items-center justify-between">
@@ -1106,15 +1304,24 @@ export default function ResumeEditorPanel({
                   onChange={(e) => {
                     const val = e.target.value;
                     if (!val) return;
-                    if (val === "__all__") {
-                      const toAdd = profileEducations.map((ed) => ({
-                        id: `edu-${Date.now()}-${ed.id || Math.random()}`,
-                        degree:
-                          [ed.specialization, ed.educationType]
-                            .filter(Boolean)
-                            .join(" in ") ||
-                          ed.educationType ||
-                          "Degree",
+                    const mapProfileEducationToResume = (ed, idSuffix = "") => {
+                      const eduLevel = ed.educationType || "";
+                      const fieldVal = ed.specialization || "";
+                      const scoreVal =
+                        ed.score !== null &&
+                        ed.score !== undefined &&
+                        String(ed.score).trim() !== ""
+                          ? String(ed.score).trim()
+                          : "";
+                      const scoreTypeVal = ed.scoreType || "";
+                      return {
+                        id: `edu-${Date.now()}${idSuffix}`,
+                        educationTypeId: ed.educationTypeId ?? null,
+                        educationType: eduLevel,
+                        educationLevel: eduLevel,
+                        degree: eduLevel || "Degree",
+                        fieldOfStudy: fieldVal,
+                        specialization: fieldVal,
                         institution:
                           ed.instituteName ||
                           ed.boardOrUniversity ||
@@ -1122,44 +1329,31 @@ export default function ResumeEditorPanel({
                         location: "",
                         startDate: ed.startYear ? String(ed.startYear) : "",
                         endDate: ed.endYear ? String(ed.endYear) : "",
-                        gpa: ed.score
-                          ? `${ed.score}${ed.scoreType ? ` (${ed.scoreType})` : ""}`
-                          : "",
+                        scoreTypeId: ed.scoreTypeId ?? null,
+                        scoreType: scoreTypeVal,
+                        score: scoreVal,
+                        gpa: formatEducationGpa(scoreVal, scoreTypeVal),
                         highlights: [],
-                      }));
-                      onChange({
-                        ...resumeData,
-                        education: [...toAdd, ...education],
-                      });
+                      };
+                    };
+
+                    if (val === "__all__") {
+                      const toAdd = profileEducations.map((ed) =>
+                        mapProfileEducationToResume(
+                          ed,
+                          `-${ed.id || Math.random()}`,
+                        ),
+                      );
+                      updateEducationList([...toAdd, ...education]);
                     } else {
                       const ed = profileEducations.find(
                         (item) => String(item.id) === val,
                       );
                       if (ed) {
-                        const newEdu = {
-                          id: `edu-${Date.now()}`,
-                          degree:
-                            [ed.specialization, ed.educationType]
-                              .filter(Boolean)
-                              .join(" in ") ||
-                            ed.educationType ||
-                            "Degree",
-                          institution:
-                            ed.instituteName ||
-                            ed.boardOrUniversity ||
-                            "University Name",
-                          location: "",
-                          startDate: ed.startYear ? String(ed.startYear) : "",
-                          endDate: ed.endYear ? String(ed.endYear) : "",
-                          gpa: ed.score
-                            ? `${ed.score}${ed.scoreType ? ` (${ed.scoreType})` : ""}`
-                            : "",
-                          highlights: [],
-                        };
-                        onChange({
-                          ...resumeData,
-                          education: [newEdu, ...education],
-                        });
+                        updateEducationList([
+                          mapProfileEducationToResume(ed),
+                          ...education,
+                        ]);
                       }
                     }
                     e.target.value = "";
@@ -1207,15 +1401,88 @@ export default function ResumeEditorPanel({
               </div>
             </div>
 
-            {education.map((edu, idx) => (
-              <div
-                key={edu.id || idx}
-                className="p-3.5 bg-gray-50 border border-gray-200 rounded-2xl space-y-3 relative group">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {education.map((edu, idx) => {
+              const selectedLevel = resolveEducationLevelSelection(
+                edu,
+                educationTypes,
+              );
+              const selectedScoreType = resolveScoreTypeSelection(
+                edu,
+                scoreTypes,
+              );
+              const displayedScore = extractEducationScore(edu);
+              const displayedFieldOfStudy =
+                edu.fieldOfStudy ||
+                edu.specialization ||
+                (selectedLevel !== "__custom__" &&
+                typeof edu.degree === "string" &&
+                /\s+in\s+/i.test(edu.degree)
+                  ? edu.degree.split(/\s+in\s+/i).slice(1).join(" in ").trim()
+                  : "");
+              const isCustomLevel = selectedLevel === "__custom__";
+
+              return (
+                <div
+                  key={edu.id || idx}
+                  className="p-3.5 bg-gray-50 border border-gray-200 rounded-2xl space-y-3 relative group">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                          Education Level / Degree
+                        </label>
+                        <select
+                          value={selectedLevel}
+                          onChange={(e) =>
+                            handleEducationLevelSelect(idx, e.target.value)
+                          }
+                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-900 outline-none focus:border-theme-red cursor-pointer">
+                          <option value="">
+                            {loadingMetadata && educationTypes.length === 0
+                              ? "Loading education levels..."
+                              : "Select Level / Degree..."}
+                          </option>
+                          {educationTypes.map((type) => (
+                            <option key={type.id ?? type.title} value={type.title}>
+                              {type.title}
+                            </option>
+                          ))}
+                          <option value="__custom__">Custom / Other</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                          Field of Study / Specialization
+                        </label>
+                        <input
+                          type="text"
+                          value={displayedFieldOfStudy}
+                          onChange={(e) =>
+                            handleEducationChange(
+                              idx,
+                              "fieldOfStudy",
+                              e.target.value,
+                            )
+                          }
+                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-theme-red"
+                          placeholder="e.g. Computer Science"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveEducation(idx)}
+                      className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition shrink-0"
+                      title="Delete Education">
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {isCustomLevel && (
                     <div>
                       <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
-                        Degree / Certification
+                        Custom Degree / Certification Title
                       </label>
                       <input
                         type="text"
@@ -1223,17 +1490,20 @@ export default function ResumeEditorPanel({
                         onChange={(e) =>
                           handleEducationChange(idx, "degree", e.target.value)
                         }
-                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-900 outline-none focus:border-theme-red"
-                        placeholder="e.g. B.S. in Computer Science"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-900 outline-none focus:border-theme-red"
+                        placeholder="e.g. Post Graduate Diploma in AI"
                       />
                     </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
                       <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
                         Institution / University
                       </label>
                       <input
                         type="text"
-                        value={edu.institution || ""}
+                        value={edu.institution || edu.instituteName || ""}
                         onChange={(e) =>
                           handleEducationChange(
                             idx,
@@ -1245,63 +1515,93 @@ export default function ResumeEditorPanel({
                         placeholder="e.g. UC Berkeley"
                       />
                     </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                        Start Date
+                      </label>
+                      <input
+                        type="text"
+                        value={edu.startDate || ""}
+                        onChange={(e) =>
+                          handleEducationChange(
+                            idx,
+                            "startDate",
+                            e.target.value,
+                          )
+                        }
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:border-theme-red"
+                        placeholder="2020"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                        End Date
+                      </label>
+                      <input
+                        type="text"
+                        value={edu.endDate || ""}
+                        onChange={(e) =>
+                          handleEducationChange(idx, "endDate", e.target.value)
+                        }
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:border-theme-red"
+                        placeholder="2024"
+                      />
+                    </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveEducation(idx)}
-                    className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition shrink-0"
-                    title="Delete Education">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
-                      Start Date
-                    </label>
-                    <input
-                      type="text"
-                      value={edu.startDate || ""}
-                      onChange={(e) =>
-                        handleEducationChange(idx, "startDate", e.target.value)
-                      }
-                      className="w-full px-2 py-1 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:border-theme-red"
-                      placeholder="2016"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
-                      End Date
-                    </label>
-                    <input
-                      type="text"
-                      value={edu.endDate || ""}
-                      onChange={(e) =>
-                        handleEducationChange(idx, "endDate", e.target.value)
-                      }
-                      className="w-full px-2 py-1 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:border-theme-red"
-                      placeholder="2020"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
-                      GPA / Grade
-                    </label>
-                    <input
-                      type="text"
-                      value={edu.gpa || ""}
-                      onChange={(e) =>
-                        handleEducationChange(idx, "gpa", e.target.value)
-                      }
-                      className="w-full px-2 py-1 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:border-theme-red"
-                      placeholder="3.8 / 4.0"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                        Scoring Type
+                      </label>
+                      <select
+                        value={selectedScoreType}
+                        onChange={(e) =>
+                          handleEducationScoreTypeSelect(idx, e.target.value)
+                        }
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-medium text-gray-800 outline-none focus:border-theme-red cursor-pointer">
+                        <option value="">
+                          {loadingMetadata && scoreTypes.length === 0
+                            ? "Loading scoring types..."
+                            : "Select Scoring Type..."}
+                        </option>
+                        {scoreTypes.map((st) => (
+                          <option key={st.id ?? st.title} value={st.title}>
+                            {st.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                        Score / Grade
+                      </label>
+                      <input
+                        type="text"
+                        value={displayedScore}
+                        onChange={(e) =>
+                          handleEducationScoreValueChange(idx, e.target.value)
+                        }
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-700 outline-none focus:border-theme-red"
+                        placeholder={
+                          /percent|%/i.test(selectedScoreType)
+                            ? "e.g. 88.5"
+                            : /cgpa/i.test(selectedScoreType)
+                              ? "e.g. 8.5"
+                              : /grade/i.test(selectedScoreType)
+                                ? "e.g. A+"
+                                : /marks/i.test(selectedScoreType)
+                                  ? "e.g. 450 / 500"
+                                  : /gpa/i.test(selectedScoreType)
+                                    ? "e.g. 3.85 / 4.0"
+                                    : "e.g. Enter score"
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -1544,20 +1844,29 @@ export default function ResumeEditorPanel({
                   onChange={(e) => {
                     const val = e.target.value;
                     if (!val) return;
+                    const mapProfileProjectToResume = (p, idSuffix = "") => {
+                      const pLink = p.projectLink || p.link || p.url || "";
+                      return {
+                        id: `proj-${Date.now()}${idSuffix}`,
+                        name: p.title || "Project Name",
+                        title: p.title || "Project Name",
+                        link: pLink,
+                        projectLink: pLink,
+                        startDate: p.startDate || "",
+                        endDate: p.endDate || "",
+                        technologies: parseTech(p.technologies || p.skills),
+                        description: p.description || "",
+                        highlights: [],
+                      };
+                    };
+
                     if (val === "__all__") {
-                      const toAdd = profileProjects.map((p) => {
-                        const pLink = p.projectLink || p.link || p.url || "";
-                        return {
-                          id: `proj-${Date.now()}-${p.id || Math.random()}`,
-                          name: p.title || "Project Name",
-                          title: p.title || "Project Name",
-                          link: pLink,
-                          projectLink: pLink,
-                          technologies: parseTech(p.technologies || p.skills),
-                          description: p.description || "",
-                          highlights: [],
-                        };
-                      });
+                      const toAdd = profileProjects.map((p) =>
+                        mapProfileProjectToResume(
+                          p,
+                          `-${p.id || Math.random()}`,
+                        ),
+                      );
                       onChange({
                         ...resumeData,
                         projects: [...toAdd, ...projects],
@@ -1567,20 +1876,9 @@ export default function ResumeEditorPanel({
                         (item) => String(item.id) === val,
                       );
                       if (p) {
-                        const pLink = p.projectLink || p.link || p.url || "";
-                        const newProj = {
-                          id: `proj-${Date.now()}`,
-                          name: p.title || "Project Name",
-                          title: p.title || "Project Name",
-                          link: pLink,
-                          projectLink: pLink,
-                          technologies: parseTech(p.technologies || p.skills),
-                          description: p.description || "",
-                          highlights: [],
-                        };
                         onChange({
                           ...resumeData,
-                          projects: [newProj, ...projects],
+                          projects: [mapProfileProjectToResume(p), ...projects],
                         });
                       }
                     }
@@ -1681,6 +1979,37 @@ export default function ResumeEditorPanel({
                     title="Delete Project">
                     <Trash2 className="w-4 h-4" />
                   </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                      Start Date
+                    </label>
+                    <input
+                      type="text"
+                      value={proj.startDate || ""}
+                      onChange={(e) =>
+                        handleProjectChange(idx, "startDate", e.target.value)
+                      }
+                      className="w-full px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-theme-red"
+                      placeholder="e.g. Jan 2024"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                      End Date
+                    </label>
+                    <input
+                      type="text"
+                      value={proj.endDate || ""}
+                      onChange={(e) =>
+                        handleProjectChange(idx, "endDate", e.target.value)
+                      }
+                      className="w-full px-2.5 py-1 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-theme-red"
+                      placeholder="e.g. Present or 2024"
+                    />
+                  </div>
                 </div>
 
                 <div>

@@ -181,32 +181,35 @@ const useAccount = () => {
     }
   };
 
-  // 3. Step 1: Request OTP
-  const handleRequestReset = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: user.email }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error('Failed to send OTP');
-      }
-      setIsSuccess(true);
-      setMsg('OTP sent to your email!');
-      setShowToast(true);
-      setTimeout(() => setShowToast(false), 3000);
-      setStep(2);
-    } catch (err) {
+  // 3. Step 1: Request OTP non-blockingly and advance immediately to Step 2
+  const handleRequestReset = () => {
+    if (!user?.email) {
       setIsSuccess(false);
-      setMsg(err.message);
+      setMsg('User email not found.');
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3000);
-    } finally {
-      setIsLoading(false);
+      return;
     }
+
+    setOtp(new Array(6).fill(''));
+    setTimer(60);
+    setStep(2);
+    setIsSuccess(true);
+    setMsg('Sending OTP to your email...');
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
+
+    api.post('/api/auth/forgot-password', { email: user.email }).catch((err) => {
+      setIsSuccess(false);
+      setMsg(
+        err.response?.data?.message ||
+          err.response?.data?.error ||
+          err.message ||
+          'Failed to send OTP'
+      );
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    });
   };
 
 

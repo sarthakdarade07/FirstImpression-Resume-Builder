@@ -3,9 +3,8 @@ import PropTypes from 'prop-types';
 import { HtmlTemplateEngine } from '../../engine/HtmlTemplateEngine';
 import { TemplateCssManager } from '../../engine/TemplateCssManager';
 
-// Import base resets & print styles
+// Import base resets
 import '../../styles/template-base.css';
-import '../../styles/template-print.css';
 
 /**
  * Single Component Template Renderer

@@ -67,12 +67,17 @@ export const sampleResumeData = {
   education: [
     {
       id: "edu-1",
-      degree: "B.S. in Computer Science",
+      educationLevel: "B.S.",
+      educationType: "B.S.",
+      degree: "B.S.",
       fieldOfStudy: "Computer Science",
+      specialization: "Computer Science",
       institution: "University of California, Berkeley",
       location: "Berkeley, CA",
       startDate: "2013",
       endDate: "2017",
+      scoreType: "GPA (out of 4.0)",
+      score: "3.85 / 4.0",
       gpa: "3.85 / 4.0",
       highlights: [
         "Dean's Honor List (6 consecutive semesters)",
@@ -103,6 +108,8 @@ export const sampleResumeData = {
       id: "proj-1",
       name: "CloudPulse Monitoring Suite",
       link: "https://github.com/alexrivera/cloudpulse",
+      startDate: "2023",
+      endDate: "Present",
       technologies: ["Go", "React", "Prometheus", "Docker"],
       description: "Open-source infrastructure health dashboard that visualizes cluster telemetry and alerts on anomaly thresholds.",
       highlights: [
@@ -114,6 +121,8 @@ export const sampleResumeData = {
       id: "proj-2",
       name: "Resume Engine",
       link: "https://github.com/alexrivera/resume-engine",
+      startDate: "2022",
+      endDate: "2023",
       technologies: ["React", "Spring Boot", "CSS Grid"],
       description: "Generic dynamic resume builder engine using recursive tree rendering and scoped stylesheets."
     }

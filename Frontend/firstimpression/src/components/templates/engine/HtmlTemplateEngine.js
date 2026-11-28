@@ -8,6 +8,70 @@
  * - Automatic alias fallback normalization (jobTitle -> role, companyName -> company, etc.)
  */
 
+function toSafeHref(url = '') {
+  const s = String(url || '').trim();
+  if (!s) return '';
+  if (/^(https?:|mailto:|tel:)/i.test(s)) return s;
+  return `https://${s}`;
+}
+
+function buildDateRange(start = '', end = '') {
+  const s = String(start || '').trim();
+  const e = String(end || '').trim();
+  if (s && e) return `${s} - ${e}`;
+  return e || s || '';
+}
+
+function formatScoreLabel(rawScore = '', scoreType = '', legacyGpa = '') {
+  const cleanType = String(scoreType || '').trim();
+  let val = String(rawScore || '').trim();
+
+  if (!val && legacyGpa) {
+    val = String(legacyGpa).trim();
+    if (cleanType) {
+      const escapedType = cleanType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      val = val.replace(new RegExp(`\\s*\\(${escapedType}\\)\\s*$`, 'i'), '').trim();
+    }
+  }
+
+  if (!val) return { gpa: '', scoreDisplay: '' };
+
+  if (!cleanType) {
+    return { gpa: val, scoreDisplay: val };
+  }
+
+  const lowerType = cleanType.toLowerCase();
+  if (lowerType.includes('percent') || cleanType.includes('%')) {
+    const cleaned = val.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    const withPct = cleaned.endsWith('%') ? cleaned : `${cleaned}%`;
+    return { gpa: withPct, scoreDisplay: `Percentage: ${withPct}` };
+  }
+  if (lowerType.includes('cgpa')) {
+    const cleaned = val.replace(/\s*\(?cgpa\)?\s*$/i, '').trim();
+    return { gpa: `${cleaned} (CGPA)`, scoreDisplay: `CGPA: ${cleaned}` };
+  }
+  if (lowerType.includes('gpa')) {
+    const cleaned = val.replace(/\s*\(?gpa[^)]*\)?\s*$/i, '').trim();
+    const withScale =
+      lowerType.includes('4.0') && !cleaned.includes('/')
+        ? `${cleaned} / 4.0`
+        : cleaned;
+    return { gpa: withScale, scoreDisplay: `GPA: ${withScale}` };
+  }
+  if (lowerType.includes('grade') || lowerType.includes('marks')) {
+    const cleaned = val.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    const label =
+      lowerType.includes('grade') && !lowerType.includes('marks')
+        ? 'Grade'
+        : lowerType.includes('marks') && !lowerType.includes('grade')
+          ? 'Marks'
+          : 'Score';
+    return { gpa: `${cleaned} (${cleanType})`, scoreDisplay: `${label}: ${cleaned}` };
+  }
+
+  return { gpa: `${val} (${cleanType})`, scoreDisplay: `${cleanType}: ${val}` };
+}
+
 export function normalizeResumeData(raw = {}, templateHtml = '') {
   if (!raw || typeof raw !== 'object') return {};
   const personal = raw.personal || raw.personalInformation || {};
@@ -22,10 +86,25 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
   const linkedin = personal.linkedin || personal.linkedinUrl || raw.linkedinUrl || '';
   const github = personal.github || personal.githubUrl || raw.githubUrl || '';
   const website = personal.website || personal.portfolio || personal.portfolioUrl || raw.portfolioUrl || '';
+  const linkedinHref = toSafeHref(linkedin);
+  const githubHref = toSafeHref(github);
+  const websiteHref = toSafeHref(website);
+  const hasLinks = Boolean(linkedin || github || website);
+  const contactItems = [];
+  if (location) contactItems.push({ label: '', text: location, href: '' });
+  if (phone) contactItems.push({ label: 'Phone: ', text: phone, href: phoneClean ? `tel:${phoneClean}` : '' });
+  if (email) contactItems.push({ label: 'Email: ', text: email, href: `mailto:${email}` });
+
+  const linkItems = [];
+  if (linkedin) linkItems.push({ label: 'LinkedIn', text: linkedin, href: linkedinHref });
+  if (github) linkItems.push({ label: 'GitHub', text: github, href: githubHref });
+  if (website) linkItems.push({ label: 'Portfolio', text: website, href: websiteHref });
+
   const photoUrl = personal.photoUrl || personal.avatar || raw.photoUrl || '';
   const bio = personal.bio || raw.summary || '';
 
   const summary = raw.summary || personal.summary || personal.bio || raw.about || '';
+  const hasSummarySection = Boolean(summary || title);
 
   const rawExp = raw.experience || raw.workExperiences || raw.experiences || raw.workExperience || [];
   const experience = (Array.isArray(rawExp) ? rawExp : []).map(exp => {
@@ -33,10 +112,12 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
     const company = exp.company || exp.companyName || exp.employer || '';
     const startDate = exp.startDate || exp.joinDate || '';
     const endDate = exp.current ? 'Present' : (exp.endDate || '');
+    const dateRange = buildDateRange(startDate, endDate);
+    const technologies = Array.isArray(exp.technologies) ? exp.technologies : [];
     const highlights = (Array.isArray(exp.highlights) && exp.highlights.length > 0)
       ? exp.highlights
-      : (Array.isArray(exp.technologies) && exp.technologies.length > 0)
-        ? exp.technologies
+      : (technologies.length > 0)
+        ? technologies
         : (Array.isArray(exp.bullets) ? exp.bullets : (Array.isArray(exp.responsibilities) ? exp.responsibilities : []));
     return {
       ...exp,
@@ -47,7 +128,9 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
       location: exp.location || '',
       startDate,
       endDate,
+      dateRange,
       current: Boolean(exp.current),
+      technologies,
       highlights,
       bullets: highlights,
       description: exp.description || ''
@@ -56,23 +139,50 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
 
   const rawEdu = raw.education || raw.educations || [];
   const education = (Array.isArray(rawEdu) ? rawEdu : []).map(edu => {
-    const degree = edu.degree || '';
-    const fieldOfStudy = edu.fieldOfStudy || edu.major || '';
+    const educationLevel = edu.educationLevel || edu.educationType || '';
+    const degree = edu.degree || educationLevel || '';
+    const rawFieldOfStudy = edu.fieldOfStudy || edu.specialization || edu.major || '';
+    const fieldOfStudy =
+      rawFieldOfStudy && degree.toLowerCase().includes(rawFieldOfStudy.toLowerCase())
+        ? ''
+        : rawFieldOfStudy;
     const institution = edu.institution || edu.school || edu.college || edu.instituteName || '';
-    const gpa = edu.gpa || (edu.score ? `${edu.score} ${edu.scoreType || ''}`.trim() : '');
+    const startDate = edu.startDate || (edu.startYear ? String(edu.startYear) : '');
+    const endDate = edu.endDate || (edu.endYear ? String(edu.endYear) : '');
+    const dateRange = buildDateRange(startDate, endDate);
+    const rawScore =
+      edu.score !== undefined && edu.score !== null && String(edu.score).trim() !== ''
+        ? String(edu.score).trim()
+        : '';
+    const scoreType = edu.scoreType || '';
+    const { gpa, scoreDisplay } = formatScoreLabel(rawScore, scoreType, edu.gpa || '');
+    const highlights = Array.isArray(edu.highlights) ? edu.highlights : [];
+    const rawCoursework = edu.coursework;
+    const coursework = Array.isArray(rawCoursework)
+      ? rawCoursework
+      : typeof rawCoursework === 'string'
+        ? rawCoursework.split(',').map(c => c.trim()).filter(Boolean)
+        : [];
     return {
       ...edu,
+      educationLevel,
+      educationType: edu.educationType || educationLevel,
       degree,
       fieldOfStudy,
-      major: fieldOfStudy,
+      specialization: rawFieldOfStudy,
+      major: rawFieldOfStudy,
       institution,
       school: institution,
       location: edu.location || '',
-      startDate: edu.startDate || '',
-      endDate: edu.endDate || '',
+      startDate,
+      endDate,
+      dateRange,
+      scoreType,
       gpa,
-      score: gpa,
-      highlights: Array.isArray(edu.highlights) ? edu.highlights : []
+      score: rawScore || gpa,
+      scoreDisplay,
+      coursework,
+      highlights
     };
   });
 
@@ -166,6 +276,10 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
   const projects = (Array.isArray(rawProjects) ? rawProjects : []).map(p => {
     const name = p.name || p.title || '';
     const link = p.link || p.projectLink || p.url || p.repoUrl || p.githubUrl || '';
+    const linkHref = toSafeHref(link);
+    const startDate = p.startDate || '';
+    const endDate = p.endDate || '';
+    const dateRange = buildDateRange(startDate, endDate);
     const technologies = Array.isArray(p.technologies) ? p.technologies : (Array.isArray(p.techStack) ? p.techStack : []);
     const highlights = Array.isArray(p.highlights) ? p.highlights : (Array.isArray(p.bullets) ? p.bullets : []);
     return {
@@ -174,6 +288,10 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
       title: name,
       link,
       projectLink: link,
+      linkHref,
+      startDate,
+      endDate,
+      dateRange,
       technologies,
       highlights,
       description: p.description || ''
@@ -186,6 +304,7 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
     const issuer = c.issuer || c.issuedBy || c.organization || '';
     const date = c.date || c.issueDate || '';
     const url = c.url || c.link || c.certificateUrl || c.credentialUrl || '';
+    const urlHref = toSafeHref(url);
     return {
       ...c,
       name,
@@ -194,7 +313,8 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
       issuedBy: issuer,
       date,
       url,
-      link: url
+      link: url,
+      urlHref
     };
   });
 
@@ -222,8 +342,14 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
       phoneTel: phoneClean,
       location,
       linkedin,
+      linkedinHref,
       github,
+      githubHref,
       website,
+      websiteHref,
+      hasLinks,
+      contactItems,
+      linkItems,
       photoUrl,
       bio
     },
@@ -232,6 +358,7 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
     phoneClean,
     phoneTel: phoneClean,
     summary,
+    hasSummarySection,
     experience,
     workExperiences: experience,
     education,
@@ -358,7 +485,9 @@ function renderAst(ast, context, rootData, specialVars = {}) {
         }
       }
     } else if (node.type === 'if') {
-      const val = resolveValue(context, node.expr, rootData);
+      const val = (node.expr in specialVars)
+        ? specialVars[node.expr]
+        : resolveValue(context, node.expr, rootData);
       const isTruthy = Array.isArray(val) ? val.length > 0 : Boolean(val);
       if (isTruthy) {
         out += renderAst(node.truthy, context, rootData, specialVars);
@@ -366,7 +495,9 @@ function renderAst(ast, context, rootData, specialVars = {}) {
         out += renderAst(node.falsy, context, rootData, specialVars);
       }
     } else if (node.type === 'unless') {
-      const val = resolveValue(context, node.expr, rootData);
+      const val = (node.expr in specialVars)
+        ? specialVars[node.expr]
+        : resolveValue(context, node.expr, rootData);
       const isTruthy = Array.isArray(val) ? val.length > 0 : Boolean(val);
       if (!isTruthy) {
         out += renderAst(node.truthy, context, rootData, specialVars);

@@ -37,16 +37,43 @@ export function transformProfileToResumeData(profile = {}, user = {}) {
     highlights: exp.highlights || [],
   }));
 
-  const education = (profile?.educations || []).map((edu, idx) => ({
-    id: edu.id || `edu-${idx}`,
-    institution: edu.institution || "University",
-    degree: edu.degree || "",
-    fieldOfStudy: edu.fieldOfStudy || "",
-    startDate: edu.startDate || "",
-    endDate: edu.currentlyStudying ? "Present" : edu.endDate || "",
-    gpa: edu.score ? `${edu.score} ${edu.scoreType || ""}`.trim() : "",
-    highlights: edu.highlights || [],
-  }));
+  const education = (profile?.educations || []).map((edu, idx) => {
+    const educationLevel = edu.educationLevel || edu.educationType || edu.degree || "";
+    const fieldOfStudy = edu.fieldOfStudy || edu.specialization || edu.major || "";
+    const scoreVal =
+      edu.score !== null && edu.score !== undefined && String(edu.score).trim() !== ""
+        ? String(edu.score).trim()
+        : "";
+    const scoreType = edu.scoreType || "";
+    const formattedGpa = scoreVal
+      ? scoreType.toLowerCase().includes("percent") || scoreType.includes("%")
+        ? scoreVal.endsWith("%")
+          ? scoreVal
+          : `${scoreVal}%`
+        : `${scoreVal}${scoreType ? ` (${scoreType})` : ""}`
+      : "";
+
+    return {
+      id: edu.id || `edu-${idx}`,
+      educationTypeId: edu.educationTypeId ?? null,
+      educationType: edu.educationType || educationLevel,
+      educationLevel,
+      degree: edu.degree || educationLevel || "",
+      fieldOfStudy,
+      specialization: fieldOfStudy,
+      institution: edu.institution || edu.instituteName || edu.boardOrUniversity || "University",
+      location: edu.location || "",
+      startDate: edu.startDate || (edu.startYear ? String(edu.startYear) : ""),
+      endDate: edu.currentlyStudying
+        ? "Present"
+        : edu.endDate || (edu.endYear ? String(edu.endYear) : ""),
+      scoreTypeId: edu.scoreTypeId ?? null,
+      scoreType,
+      score: scoreVal,
+      gpa: edu.gpa || formattedGpa,
+      highlights: edu.highlights || [],
+    };
+  });
 
   const skills = (profile?.skills || [])
     .map((s) => {
@@ -389,6 +416,26 @@ export const resumeApi = {
     const response = await api.post(`/api/resumes/${id}/tailor-to-jd`, null, {
       timeout: 180000,
     });
+    return response.data;
+  },
+
+  /**
+   * Sends compiled HTML and scoped CSS to the backend to generate a downloadable PDF
+   * @param {Object} params
+   * @param {string} params.html - Compiled HTML string
+   * @param {string} [params.css] - Scoped CSS string
+   * @param {string} [params.fileName] - Desired file name (without extension)
+   * @returns {Promise<Blob>} PDF binary Blob
+   */
+  async exportResumePdf({ html, css = "", fileName = "resume" }) {
+    const response = await api.post(
+      "/api/resumes/export-pdf",
+      { html, css, fileName },
+      {
+        responseType: "blob",
+        timeout: 60000,
+      },
+    );
     return response.data;
   },
 };

@@ -70,6 +70,7 @@ const useLogin = ({ onNavigateToForgotPassword }) => {
       navigate(destination, { replace: true });
 
     } catch (errorMessage) {
+       setIsLoading(false);
       const errorStr =
         typeof errorMessage === "string" ? errorMessage.toLowerCase() : "";
  
@@ -77,13 +78,11 @@ const useLogin = ({ onNavigateToForgotPassword }) => {
         errorStr.includes("verify your email") ||
         errorStr.includes("verify email")
       ) {
-        // 1. Automatically trigger the OTP email
-        try {
-          await resendVerificationApi(emailOrUsername);
-        } catch (err) {
+        // 1. Trigger the verification OTP email non-blockingly
+        resendVerificationApi(emailOrUsername).catch((err) => {
           console.warn("Could not auto-send verification OTP:", err);
-        }
-        // 2. Redirect to OTP verification page
+        });
+        // 2. Redirect immediately to OTP verification page
         navigate(routes.OTP, {
           state: {
             email: emailOrUsername,
@@ -92,6 +91,7 @@ const useLogin = ({ onNavigateToForgotPassword }) => {
         });
         return;
       }
+     
       setError(errorMessage || "Invalid credentials");
     }
   };
