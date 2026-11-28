@@ -7,3 +7,5 @@ application-secreate.properties
 *secreate*.properties
 .properties
 application.properties
+**/application.properties
+**/application-*.properties

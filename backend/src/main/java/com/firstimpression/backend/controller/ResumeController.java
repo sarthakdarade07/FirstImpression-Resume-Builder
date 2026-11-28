@@ -1,9 +1,13 @@
 package com.firstimpression.backend.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,7 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.firstimpression.backend.Services.PdfGenerationService;
 import com.firstimpression.backend.Services.ResumeService;
+import com.firstimpression.backend.dto.PdfExportRequest;
 import com.firstimpression.backend.dto.ResumeCreateRequest;
 import com.firstimpression.backend.dto.ResumeResponse;
 import com.firstimpression.backend.dto.ResumeTailorResponse;
@@ -34,6 +40,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class ResumeController {
 
 	private final ResumeService resumeService;
+	private final PdfGenerationService pdfGenerationService;
 
 	private Users getAuthenticatedUser(Authentication authentication) {
 		if (authentication == null || !(authentication.getPrincipal() instanceof Users)) {
@@ -138,5 +145,29 @@ public class ResumeController {
 		 Map<String, Object> response = resumeService.updateResume(user, resumeId, query, clientJson);
 		  
 		 return ResponseEntity.ok(response);
+	}
+
+	@PostMapping("/export-pdf")
+	public ResponseEntity<byte[]> exportResumePdf(
+			Authentication authentication,
+			@Valid @RequestBody PdfExportRequest request
+	) {
+		Users user = getAuthenticatedUser(authentication);
+		if (user == null) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+		log.info("REST: POST /api/resumes/export-pdf for user: {}", user.getId());
+
+		byte[] pdfBytes = pdfGenerationService.generatePdfFromHtml(request.getHtml(), request.getCss());
+		String safeFileName = pdfGenerationService.sanitizeFileName(request.getFileName());
+
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_PDF);
+		headers.setContentDisposition(
+				ContentDisposition.attachment().filename(safeFileName + ".pdf", StandardCharsets.UTF_8).build()
+		);
+		headers.setContentLength(pdfBytes.length);
+
+		return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
 	}
 }
