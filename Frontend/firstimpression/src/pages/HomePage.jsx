@@ -24,7 +24,7 @@ export default function HomePage() {
       />
       <link
         rel="canonical"
-        href="https://firstimpression.live/"
+        href="https://www.firstimpression.live/"
       />
       <SplashScreen onComplete={() => setIsSplashFinished(true)} />
       <Navbar isSplashFinished={isSplashFinished} />

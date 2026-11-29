@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://firstimpression.live/</loc>
+    <loc>https://www.firstimpression.live/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://firstimpression.live/templates</loc>
+    <loc>https://www.firstimpression.live/templates</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://firstimpression.live/features</loc>
+    <loc>https://www.firstimpression.live/features</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://firstimpression.live/resume</loc>
+    <loc>https://www.firstimpression.live/resume</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://firstimpression.live/pricing</loc>
+    <loc>https://www.firstimpression.live/pricing</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://firstimpression.live/about-us</loc>
+    <loc>https://www.firstimpression.live/about-us</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

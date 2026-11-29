@@ -34,4 +34,4 @@ Disallow: /otp
 Disallow: /change-password
 Disallow: /forgot-password
 
-Sitemap: https://firstimpression.live/sitemap.xml
+Sitemap: https://www.firstimpression.live/sitemap.xml

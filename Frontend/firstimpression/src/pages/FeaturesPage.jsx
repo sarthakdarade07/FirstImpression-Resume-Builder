@@ -16,46 +16,46 @@ const featuresStructuredData = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://firstimpression.live/features#webpage",
-      url: "https://firstimpression.live/features",
+      "@id": "https://www.firstimpression.live/features#webpage",
+      url: "https://www.firstimpression.live/features",
       name: "AI Resume Builder Features — JD Tailoring, Live Studio & ATS Optimization | First Impression",
       description:
         "Discover First Impression features: AI Job Description tailoring in under 30 seconds, dynamic ATS-friendly resume templates with live visual preview, 1-click profile sync, and pixel-perfect A4 PDF export.",
       isPartOf: {
-        "@id": "https://firstimpression.live/#website",
+        "@id": "https://www.firstimpression.live/#website",
       },
       about: {
-        "@id": "https://firstimpression.live/#webapp",
+        "@id": "https://www.firstimpression.live/#webapp",
       },
       inLanguage: "en-US",
       breadcrumb: {
-        "@id": "https://firstimpression.live/features#breadcrumb",
+        "@id": "https://www.firstimpression.live/features#breadcrumb",
       },
       mainEntity: {
-        "@id": "https://firstimpression.live/features#featurelist",
+        "@id": "https://www.firstimpression.live/features#featurelist",
       },
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://firstimpression.live/features#breadcrumb",
+      "@id": "https://www.firstimpression.live/features#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://firstimpression.live/",
+          item: "https://www.firstimpression.live/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Features",
-          item: "https://firstimpression.live/features",
+          item: "https://www.firstimpression.live/features",
         },
       ],
     },
     {
       "@type": "ItemList",
-      "@id": "https://firstimpression.live/features#featurelist",
+      "@id": "https://www.firstimpression.live/features#featurelist",
       name: "First Impression Resume Builder Features",
       itemListElement: [
         {
@@ -127,17 +127,17 @@ export default function FeaturesPage() {
         name="bingbot"
         content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       />
-      <link rel="canonical" href="https://firstimpression.live/features" />
+      <link rel="canonical" href="https://www.firstimpression.live/features" />
       <link
         rel="alternate"
         type="text/plain"
         title="LLM / AI Crawler Info"
-        href="https://firstimpression.live/llms.txt"
+        href="https://www.firstimpression.live/llms.txt"
       />
 
       {/* Open Graph */}
       <meta property="og:type" content="website" />
-      <meta property="og:url" content="https://firstimpression.live/features" />
+      <meta property="og:url" content="https://www.firstimpression.live/features" />
       <meta property="og:site_name" content="First Impression" />
       <meta
         property="og:title"
@@ -149,7 +149,7 @@ export default function FeaturesPage() {
       />
       <meta
         property="og:image"
-        content="https://firstimpression.live/Firstimpression_icon_logo.png"
+        content="https://www.firstimpression.live/Firstimpression_icon_logo.png"
       />
       <meta property="og:locale" content="en_US" />
 
@@ -157,7 +157,7 @@ export default function FeaturesPage() {
       <meta name="twitter:card" content="summary_large_image" />
       <meta
         name="twitter:url"
-        content="https://firstimpression.live/features"
+        content="https://www.firstimpression.live/features"
       />
       <meta
         name="twitter:title"
@@ -169,7 +169,7 @@ export default function FeaturesPage() {
       />
       <meta
         name="twitter:image"
-        content="https://firstimpression.live/Firstimpression_icon_logo.png"
+        content="https://www.firstimpression.live/Firstimpression_icon_logo.png"
       />
 
       {/* Structured Data for Search Engines & AI Crawlers */}

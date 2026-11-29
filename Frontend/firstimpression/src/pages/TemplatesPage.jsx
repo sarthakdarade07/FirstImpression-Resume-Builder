@@ -9,37 +9,37 @@ const templatesStructuredData = {
   "@graph": [
     {
       "@type": "CollectionPage",
-      "@id": "https://firstimpression.live/templates#webpage",
-      url: "https://firstimpression.live/templates",
+      "@id": "https://www.firstimpression.live/templates#webpage",
+      url: "https://www.firstimpression.live/templates",
       name: "Free ATS-Friendly Resume Templates | First Impression",
       description:
         "Browse free, ATS-optimized single-column and sidebar resume templates. Preview live with sample data, customize in the studio, tailor to any job description with AI, and export clean A4 PDFs.",
       isPartOf: {
-        "@id": "https://firstimpression.live/#website",
+        "@id": "https://www.firstimpression.live/#website",
       },
       about: {
-        "@id": "https://firstimpression.live/#webapp",
+        "@id": "https://www.firstimpression.live/#webapp",
       },
       inLanguage: "en-US",
       breadcrumb: {
-        "@id": "https://firstimpression.live/templates#breadcrumb",
+        "@id": "https://www.firstimpression.live/templates#breadcrumb",
       },
     },
     {
       "@type": "BreadcrumbList",
-      "@id": "https://firstimpression.live/templates#breadcrumb",
+      "@id": "https://www.firstimpression.live/templates#breadcrumb",
       itemListElement: [
         {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://firstimpression.live/",
+          item: "https://www.firstimpression.live/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Resume Templates",
-          item: "https://firstimpression.live/templates",
+          item: "https://www.firstimpression.live/templates",
         },
       ],
     },
@@ -82,19 +82,19 @@ export default function TemplatesPage() {
         name="bingbot"
         content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
       />
-      <link rel="canonical" href="https://firstimpression.live/templates" />
+      <link rel="canonical" href="https://www.firstimpression.live/templates" />
       <link
         rel="alternate"
         type="text/plain"
         title="LLM / AI Crawler Info"
-        href="https://firstimpression.live/llms.txt"
+        href="https://www.firstimpression.live/llms.txt"
       />
 
       {/* Open Graph */}
       <meta property="og:type" content="website" />
       <meta
         property="og:url"
-        content="https://firstimpression.live/templates"
+        content="https://www.firstimpression.live/templates"
       />
       <meta property="og:site_name" content="First Impression" />
       <meta
@@ -107,7 +107,7 @@ export default function TemplatesPage() {
       />
       <meta
         property="og:image"
-        content="https://firstimpression.live/Firstimpression_icon_logo.png"
+        content="https://www.firstimpression.live/Firstimpression_icon_logo.png"
       />
       <meta property="og:locale" content="en_US" />
 
@@ -115,7 +115,7 @@ export default function TemplatesPage() {
       <meta name="twitter:card" content="summary_large_image" />
       <meta
         name="twitter:url"
-        content="https://firstimpression.live/templates"
+        content="https://www.firstimpression.live/templates"
       />
       <meta
         name="twitter:title"
@@ -127,7 +127,7 @@ export default function TemplatesPage() {
       />
       <meta
         name="twitter:image"
-        content="https://firstimpression.live/Firstimpression_icon_logo.png"
+        content="https://www.firstimpression.live/Firstimpression_icon_logo.png"
       />
 
       {/* Structured Data for Search Engines & AI Crawlers */}
