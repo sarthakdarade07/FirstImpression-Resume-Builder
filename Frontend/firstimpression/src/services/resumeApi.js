@@ -25,17 +25,33 @@ export function transformProfileToResumeData(profile = {}, user = {}) {
     pi.summary ||
     `Motivated ${role} with a proven track record of delivering impactful results and driving technical excellence.`;
 
-  const experience = (profile?.workExperiences || []).map((exp, idx) => ({
-    id: exp.id || `exp-${idx}`,
-    role: exp.role || "Role",
-    company: exp.organization || "Company",
-    location: exp.location || "",
-    startDate: exp.startDate || "",
-    endDate: exp.currentWorking ? "Present" : exp.endDate || "",
-    current: Boolean(exp.currentWorking),
-    description: exp.jobDescription || "",
-    highlights: exp.highlights || [],
-  }));
+  const experience = (profile?.workExperiences || []).map((exp, idx) => {
+    const roleTitle = exp.jobTitle || exp.role || "Role";
+    const companyName = exp.companyName || exp.organization || exp.company || "Company";
+    const startDate = exp.joinDate || exp.startDate || "";
+    const endDate = exp.currentWorking ? "Present" : exp.endDate || "";
+    const description = exp.description || exp.jobDescription || "";
+    const technologies = Array.isArray(exp.technologies)
+      ? exp.technologies
+      : typeof exp.technologies === "string"
+        ? exp.technologies.split(",").map((t) => t.trim()).filter(Boolean)
+        : [];
+    return {
+      id: exp.id || `exp-${idx}`,
+      role: roleTitle,
+      jobTitle: roleTitle,
+      company: companyName,
+      companyName: companyName,
+      location: exp.location || "",
+      startDate,
+      joinDate: startDate,
+      endDate,
+      current: Boolean(exp.currentWorking || String(endDate).trim().toLowerCase() === "present"),
+      description,
+      technologies,
+      highlights: exp.highlights || [],
+    };
+  });
 
   const education = (profile?.educations || []).map((edu, idx) => {
     const educationLevel = edu.educationLevel || edu.educationType || edu.degree || "";
@@ -76,12 +92,17 @@ export function transformProfileToResumeData(profile = {}, user = {}) {
   });
 
   const skills = (profile?.skills || [])
-    .map((s) => {
+    .map((s, idx) => {
       const skillText =
         typeof s === "string"
           ? s
           : s.title || s.name || s.skill || s.skillName || "";
+      const resolvedId =
+        typeof s === "object" && s !== null && s.id !== undefined && s.id !== null
+          ? s.id
+          : `skill-${idx}`;
       return {
+        id: resolvedId,
         name: skillText,
         title: skillText,
         level: s.level || s.proficiency || "Proficient",
@@ -131,7 +152,8 @@ export function transformProfileToResumeData(profile = {}, user = {}) {
     };
   });
 
-  const languages = (profile?.languages || []).map((l) => ({
+  const languages = (profile?.languages || []).map((l, idx) => ({
+    id: l.id || `lang-${idx}`,
     name: l.language || l.name,
     level: l.proficiency || l.level || "Fluent",
   }));

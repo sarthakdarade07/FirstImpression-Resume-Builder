@@ -31,6 +31,7 @@ import { resumeApi, transformProfileToResumeData } from '../services/resumeApi';
 import {
   setCurrentResume,
   mergeAlteredResume,
+  revertAlteredResume,
   setSavedResume,
   setResumeMetadata,
   setResumeTitle as setReduxResumeTitle,
@@ -67,7 +68,9 @@ export default function ResumeStudioPage() {
 
   // Redux single source of truth for current resume state
   const currentResume = useSelector((state) => state.resume?.currentResume);
+  const previousResume = useSelector((state) => state.resume?.previousResume);
   const savedResumeData = useSelector((state) => state.resume?.savedResume);
+  const profileData = useSelector((state) => state.profile?.profile);
 
   const [zoomLevel, setZoomLevel] = useState(80); // %
   const [dataSourceType, setDataSourceType] = useState(resumeId ? 'saved' : 'sample'); // 'saved' | 'sample' | 'user'
@@ -611,12 +614,23 @@ export default function ResumeStudioPage() {
         <div className="fixed bottom-20 right-6 z-50 flex items-center gap-3 bg-gray-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-gray-800 animate-in fade-in slide-in-from-bottom-5 duration-300">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <div className="text-xs sm:text-sm font-medium">{toastMessage}</div>
+          {previousResume && (
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(revertAlteredResume());
+                setToastMessage("Reverted AI changes.");
+              }}
+              className="ml-1 text-xs font-bold text-amber-300 hover:text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+              Undo
+            </button>
+          )}
           <button
             type="button"
             onClick={() =>
               navigate(routes.DASHBOARD, { state: { activeTab: "My Resumes" } })
             }
-            className="ml-2 flex items-center gap-1 text-xs font-bold text-theme-red-start hover:text-theme-red bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl transition">
+            className="ml-1 flex items-center gap-1 text-xs font-bold text-theme-red-start hover:text-theme-red bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl transition">
             <span>My Resumes</span>
             <ExternalLink className="w-3 h-3" />
           </button>
@@ -657,12 +671,12 @@ export default function ResumeStudioPage() {
           currentResumeData={activeResumeData}
           onResumeAltered={(alteredData) => {
             if (!alteredData) return;
-            dispatch(mergeAlteredResume(alteredData));
+            dispatch(mergeAlteredResume({ alteredData, profileData }));
             // NOT calling setSavedResume — this is a preview only
             // User must click Save to persist to DB
             setToastMessage("AI changes previewed — click Save to keep them.");
             setShowToast(true);
-            setTimeout(() => setShowToast(false), 4000);
+            setTimeout(() => setShowToast(false), 5000);
           }}
         />
 

@@ -358,8 +358,25 @@ export default function ResumeAssistantDrawer({
   const handleTailorResume = async () => {
     try {
       const res = await tailorResume(resumeId, activeResumePayload);
-      if (res?.alteredResumeData && onResumeAltered) {
-        onResumeAltered(res.alteredResumeData);
+      let alteredPayload = res?.alteredResumeData ?? null;
+      if (!alteredPayload && res?.alteredResumeDataJson) {
+        try {
+          alteredPayload =
+            typeof res.alteredResumeDataJson === "string"
+              ? JSON.parse(res.alteredResumeDataJson)
+              : res.alteredResumeDataJson;
+        } catch (parseErr) {
+          console.warn("Failed to parse alteredResumeDataJson:", parseErr);
+        }
+      } else if (typeof alteredPayload === "string") {
+        try {
+          alteredPayload = JSON.parse(alteredPayload);
+        } catch (parseErr) {
+          console.warn("Failed to parse alteredResumeData:", parseErr);
+        }
+      }
+      if (alteredPayload && typeof alteredPayload === "object" && onResumeAltered) {
+        onResumeAltered(alteredPayload);
       }
       setHistory((prev) => [
         ...prev,

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchEducationMetadata } from "../../redux/thunks/metadataThunks";
 import { fetchUserProfile } from "../../redux/thunks/profileThunks";
+import { pickFirstArrayFromCandidates } from "../../utils/resumeSchema.js";
 import {
   User,
   FileText,
@@ -180,21 +181,38 @@ export default function ResumeEditorPanel({
     return [];
   };
 
-  const personal =
-    resumeData?.personalInformation || resumeData?.personal || {};
+  const personal = {
+    ...(resumeData?.personal || {}),
+    ...(resumeData?.personalInformation || {}),
+  };
   const summary = resumeData?.summary || "";
-  const experience =
-    resumeData?.workExperiences || resumeData?.experience || [];
-  const education = resumeData?.educations || resumeData?.education || [];
-  const skills = resumeData?.skills || [];
-  const projects = resumeData?.projects || [];
-  const certifications = resumeData?.certifications || [];
-  const languages = resumeData?.languages || [];
+  const experience = pickFirstArrayFromCandidates(
+    resumeData?.workExperiences,
+    resumeData?.experience,
+    resumeData?.experiences,
+    resumeData?.workExperience,
+  );
+  const education = pickFirstArrayFromCandidates(
+    resumeData?.educations,
+    resumeData?.education,
+  );
+  const skills = Array.isArray(resumeData?.skills) ? resumeData.skills : [];
+  const projects = Array.isArray(resumeData?.projects)
+    ? resumeData.projects
+    : [];
+  const certifications = pickFirstArrayFromCandidates(
+    resumeData?.certifications,
+    resumeData?.certificates,
+  );
+  const languages = Array.isArray(resumeData?.languages)
+    ? resumeData.languages
+    : [];
 
   // Personal Info handlers - atomic updates prevent stale closure overwrites
   const handlePersonalUpdate = (updates) => {
     const nextPersonal = {
-      ...(resumeData?.personalInformation || resumeData?.personal || {}),
+      ...(resumeData?.personal || {}),
+      ...(resumeData?.personalInformation || {}),
       ...updates,
     };
     const nextData = { ...resumeData };
@@ -218,6 +236,14 @@ export default function ResumeEditorPanel({
   };
 
   // Experience handlers
+  const updateExperienceList = (updated) => {
+    const nextData = { ...resumeData };
+    if (resumeData?.workExperiences) nextData.workExperiences = updated;
+    if (resumeData?.experience || !resumeData?.workExperiences)
+      nextData.experience = updated;
+    onChange(nextData);
+  };
+
   const handleExperienceChange = (idx, field, value) => {
     const updated = [...experience];
     const item = { ...updated[idx], [field]: value };
@@ -237,31 +263,31 @@ export default function ResumeEditorPanel({
       item.current = Boolean(value && value.trim().toLowerCase() === "present");
     }
     updated[idx] = item;
-    const nextData = { ...resumeData };
-    if (resumeData?.workExperiences) nextData.workExperiences = updated;
-    if (resumeData?.experience || !resumeData?.workExperiences)
-      nextData.experience = updated;
-    onChange(nextData);
+    updateExperienceList(updated);
   };
 
   const handleAddExperience = () => {
     const newExp = {
       id: `exp-${Date.now()}`,
       role: "Job Title",
+      jobTitle: "Job Title",
       company: "Company Name",
+      companyName: "Company Name",
       location: "City, Country",
       startDate: "2023",
+      joinDate: "2023",
       endDate: "Present",
       current: true,
       description: "",
+      technologies: [],
       highlights: ["Key accomplishment or impact metric."],
     };
-    onChange({ ...resumeData, experience: [newExp, ...experience] });
+    updateExperienceList([newExp, ...experience]);
   };
 
   const handleRemoveExperience = (idx) => {
     const updated = experience.filter((_, i) => i !== idx);
-    onChange({ ...resumeData, experience: updated });
+    updateExperienceList(updated);
   };
 
   const handleAddExpHighlight = (expIdx) => {
@@ -271,26 +297,26 @@ export default function ResumeEditorPanel({
     h.push("");
     item.highlights = h;
     updated[expIdx] = item;
-    onChange({ ...resumeData, experience: updated });
+    updateExperienceList(updated);
   };
 
   const handleUpdateExpHighlight = (expIdx, hIdx, value) => {
     const updated = [...experience];
     const item = { ...updated[expIdx] };
-    const h = [...item.highlights];
+    const h = [...(item.highlights || [])];
     h[hIdx] = value;
     item.highlights = h;
     updated[expIdx] = item;
-    onChange({ ...resumeData, experience: updated });
+    updateExperienceList(updated);
   };
 
   const handleRemoveExpHighlight = (expIdx, hIdx) => {
     const updated = [...experience];
     const item = { ...updated[expIdx] };
-    const h = item.highlights.filter((_, i) => i !== hIdx);
+    const h = (item.highlights || []).filter((_, i) => i !== hIdx);
     item.highlights = h;
     updated[expIdx] = item;
-    onChange({ ...resumeData, experience: updated });
+    updateExperienceList(updated);
   };
 
   // Education handlers
@@ -451,7 +477,7 @@ export default function ResumeEditorPanel({
       onChange({ ...resumeData, skills: updated });
     } else {
       // Flat format
-      const newSkillObj = { name: trimmed, level: "Proficient" };
+      const newSkillObj = { id: `skill-${Date.now()}`, name: trimmed, title: trimmed, level: "Proficient" };
       onChange({ ...resumeData, skills: [...skills, newSkillObj] });
     }
     setNewSkillInput("");
@@ -508,6 +534,14 @@ export default function ResumeEditorPanel({
   };
 
   // Certifications handlers
+  const updateCertificationsList = (updated) => {
+    const nextData = { ...resumeData, certifications: updated };
+    if (Array.isArray(resumeData?.certificates)) {
+      nextData.certificates = updated;
+    }
+    onChange(nextData);
+  };
+
   const handleCertChange = (idx, field, value) => {
     const updated = [...certifications];
     const item = { ...updated[idx], [field]: value };
@@ -529,7 +563,7 @@ export default function ResumeEditorPanel({
       item.certificateUrl = value;
     }
     updated[idx] = item;
-    onChange({ ...resumeData, certifications: updated });
+    updateCertificationsList(updated);
   };
 
   const handleAddCert = () => {
@@ -544,23 +578,33 @@ export default function ResumeEditorPanel({
       url: "",
       link: "",
     };
-    onChange({ ...resumeData, certifications: [newCert, ...certifications] });
+    updateCertificationsList([newCert, ...certifications]);
   };
 
   const handleRemoveCert = (idx) => {
     const updated = certifications.filter((_, i) => i !== idx);
-    onChange({ ...resumeData, certifications: updated });
+    updateCertificationsList(updated);
   };
 
   // Languages handlers
   const handleLangChange = (idx, field, value) => {
     const updated = [...languages];
-    updated[idx] = { ...updated[idx], [field]: value };
+    const item = { ...updated[idx], [field]: value };
+    if (field === "name" || field === "language") {
+      item.name = value;
+      item.language = value;
+    }
+    if (field === "level" || field === "proficiency") {
+      item.level = value;
+      item.proficiency = value;
+    }
+    updated[idx] = item;
     onChange({ ...resumeData, languages: updated });
   };
 
   const handleAddLang = () => {
     const newLang = {
+      id: `lang-${Date.now()}`,
       name: "Language Name",
       level: "Fluent",
     };
@@ -834,9 +878,12 @@ export default function ResumeEditorPanel({
                 </label>
                 <input
                   type="text"
-                  value={personal.phone || ""}
+                  value={personal.phone ?? personal.phoneNo ?? ""}
                   onChange={(e) =>
-                    handlePersonalUpdate({ phone: e.target.value })
+                    handlePersonalUpdate({
+                      phone: e.target.value,
+                      phoneNo: e.target.value,
+                    })
                   }
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-theme-red outline-none transition"
                   placeholder="+1 (555) 000-0000"
@@ -903,9 +950,12 @@ export default function ResumeEditorPanel({
                 </label>
                 <input
                   type="text"
-                  value={personal.linkedin || ""}
+                  value={personal.linkedin ?? personal.linkedinUrl ?? ""}
                   onChange={(e) =>
-                    handlePersonalUpdate({ linkedin: e.target.value })
+                    handlePersonalUpdate({
+                      linkedin: e.target.value,
+                      linkedinUrl: e.target.value,
+                    })
                   }
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-theme-red outline-none transition"
                   placeholder="linkedin.com/in/..."
@@ -918,9 +968,12 @@ export default function ResumeEditorPanel({
                 </label>
                 <input
                   type="text"
-                  value={personal.github || ""}
+                  value={personal.github ?? personal.githubUrl ?? ""}
                   onChange={(e) =>
-                    handlePersonalUpdate({ github: e.target.value })
+                    handlePersonalUpdate({
+                      github: e.target.value,
+                      githubUrl: e.target.value,
+                    })
                   }
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-theme-red outline-none transition"
                   placeholder="github.com/..."
@@ -936,12 +989,13 @@ export default function ResumeEditorPanel({
                   value={
                     personal.website !== undefined && personal.website !== null
                       ? personal.website
-                      : personal.portfolio || ""
+                      : personal.portfolio || personal.portfolioUrl || ""
                   }
                   onChange={(e) =>
                     handlePersonalUpdate({
                       website: e.target.value,
                       portfolio: e.target.value,
+                      portfolioUrl: e.target.value,
                     })
                   }
                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-theme-red outline-none transition"
@@ -1026,9 +1080,12 @@ export default function ResumeEditorPanel({
                       const toAdd = profileExperiences.map((w) => ({
                         id: `exp-${Date.now()}-${w.id || Math.random()}`,
                         role: w.jobTitle || "Job Title",
+                        jobTitle: w.jobTitle || "Job Title",
                         company: w.companyName || "Company Name",
+                        companyName: w.companyName || "Company Name",
                         location: w.location || "",
                         startDate: getYearOrDate(w.joinDate),
+                        joinDate: getYearOrDate(w.joinDate),
                         endDate: w.endDate
                           ? getYearOrDate(w.endDate)
                           : w.currentWorking
@@ -1038,6 +1095,9 @@ export default function ResumeEditorPanel({
                           w.currentWorking || w.endDate === "Present",
                         ),
                         description: w.description || "",
+                        technologies: Array.isArray(w.technologies)
+                          ? w.technologies
+                          : parseTech(w.technologies),
                         highlights:
                           Array.isArray(w.technologies) &&
                           w.technologies.length > 0
@@ -1046,21 +1106,21 @@ export default function ResumeEditorPanel({
                               ? []
                               : ["Key accomplishment or impact metric."],
                       }));
-                      onChange({
-                        ...resumeData,
-                        experience: [...toAdd, ...experience],
-                      });
+                      updateExperienceList([...toAdd, ...experience]);
                     } else {
                       const w = profileExperiences.find(
                         (item) => String(item.id) === val,
                       );
                       if (w) {
                         const newExp = {
-                          id: `exp-${Date.now()}`,
+                          id: `exp-${Date.now()}-${w.id || Math.random()}`,
                           role: w.jobTitle || "Job Title",
+                          jobTitle: w.jobTitle || "Job Title",
                           company: w.companyName || "Company Name",
+                          companyName: w.companyName || "Company Name",
                           location: w.location || "",
                           startDate: getYearOrDate(w.joinDate),
+                          joinDate: getYearOrDate(w.joinDate),
                           endDate: w.endDate
                             ? getYearOrDate(w.endDate)
                             : w.currentWorking
@@ -1070,6 +1130,9 @@ export default function ResumeEditorPanel({
                             w.currentWorking || w.endDate === "Present",
                           ),
                           description: w.description || "",
+                          technologies: Array.isArray(w.technologies)
+                            ? w.technologies
+                            : parseTech(w.technologies),
                           highlights:
                             Array.isArray(w.technologies) &&
                             w.technologies.length > 0
@@ -1080,10 +1143,7 @@ export default function ResumeEditorPanel({
                                 ? []
                                 : ["Key accomplishment or impact metric."],
                         };
-                        onChange({
-                          ...resumeData,
-                          experience: [newExp, ...experience],
-                        });
+                        updateExperienceList([newExp, ...experience]);
                       }
                     }
                     e.target.value = "";
@@ -1103,9 +1163,9 @@ export default function ResumeEditorPanel({
                   {profileExperiences.map((w) => {
                     const isAdded = experience.some(
                       (ex) =>
-                        (ex.role || "").toLowerCase() ===
+                        (ex.jobTitle || ex.role || "").toLowerCase() ===
                           (w.jobTitle || "").toLowerCase() &&
-                        (ex.company || "").toLowerCase() ===
+                        (ex.companyName || ex.company || "").toLowerCase() ===
                           (w.companyName || "").toLowerCase(),
                     );
                     return (
@@ -1142,7 +1202,7 @@ export default function ResumeEditorPanel({
                         value={
                           exp.jobTitle !== undefined && exp.jobTitle !== null
                             ? exp.jobTitle
-                            : exp.role || ""
+                            : exp.role || exp.position || exp.title || ""
                         }
                         onChange={(e) =>
                           handleExperienceChange(
@@ -1165,7 +1225,7 @@ export default function ResumeEditorPanel({
                           exp.companyName !== undefined &&
                           exp.companyName !== null
                             ? exp.companyName
-                            : exp.company || ""
+                            : exp.company || exp.employer || exp.organization || ""
                         }
                         onChange={(e) =>
                           handleExperienceChange(
@@ -1196,7 +1256,7 @@ export default function ResumeEditorPanel({
                     </label>
                     <input
                       type="text"
-                      value={exp.startDate || ""}
+                      value={exp.startDate ?? exp.joinDate ?? ""}
                       onChange={(e) =>
                         handleExperienceChange(idx, "startDate", e.target.value)
                       }
@@ -1246,6 +1306,32 @@ export default function ResumeEditorPanel({
                     }
                     className="w-full p-2 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-theme-red resize-y"
                     placeholder="Brief description of responsibilities..."
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-gray-600 mb-0.5">
+                    Technologies (comma separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      Array.isArray(exp.technologies)
+                        ? exp.technologies.join(", ")
+                        : exp.technologies || ""
+                    }
+                    onChange={(e) =>
+                      handleExperienceChange(
+                        idx,
+                        "technologies",
+                        e.target.value
+                          .split(",")
+                          .map((t) => t.trim())
+                          .filter(Boolean),
+                      )
+                    }
+                    className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs text-gray-800 outline-none focus:border-theme-red"
+                    placeholder="Java, Spring Boot, React"
                   />
                 </div>
 
@@ -2022,7 +2108,7 @@ export default function ResumeEditorPanel({
                       proj.projectLink !== undefined &&
                       proj.projectLink !== null
                         ? proj.projectLink
-                        : proj.link || ""
+                        : proj.link || proj.url || ""
                     }
                     onChange={(e) =>
                       handleProjectChange(idx, "projectLink", e.target.value)
@@ -2065,35 +2151,45 @@ export default function ResumeEditorPanel({
                     const val = e.target.value;
                     if (!val) return;
                     if (val === "__all__") {
-                      const toAdd = profileCertifications.map((c) => ({
-                        id: `cert-${Date.now()}-${c.id || Math.random()}`,
-                        name: c.title || "Certificate Name",
-                        issuer: c.issuedBy || c.organization || "",
-                        date: c.issueDate ? getYearOrDate(c.issueDate) : "",
-                        url: c.url || c.certificateUrl || "",
-                        link: c.url || c.certificateUrl || "",
-                      }));
-                      onChange({
-                        ...resumeData,
-                        certifications: [...toAdd, ...certifications],
+                      const toAdd = profileCertifications.map((c) => {
+                        const titleVal = c.title || "Certificate Name";
+                        const issuerVal = c.issuedBy || c.organization || "";
+                        const dateVal = c.issueDate ? getYearOrDate(c.issueDate) : "";
+                        const urlVal = c.url || c.certificateUrl || "";
+                        return {
+                          id: `cert-${Date.now()}-${c.id || Math.random()}`,
+                          name: titleVal,
+                          title: titleVal,
+                          issuer: issuerVal,
+                          issuedBy: issuerVal,
+                          date: dateVal,
+                          issueDate: dateVal,
+                          url: urlVal,
+                          link: urlVal,
+                        };
                       });
+                      updateCertificationsList([...toAdd, ...certifications]);
                     } else {
                       const c = profileCertifications.find(
                         (item) => String(item.id) === val,
                       );
                       if (c) {
+                        const titleVal = c.title || "Certificate Name";
+                        const issuerVal = c.issuedBy || c.organization || "";
+                        const dateVal = c.issueDate ? getYearOrDate(c.issueDate) : "";
+                        const urlVal = c.url || c.certificateUrl || "";
                         const newCert = {
-                          id: `cert-${Date.now()}`,
-                          name: c.title || "Certificate Name",
-                          issuer: c.issuedBy || c.organization || "",
-                          date: c.issueDate ? getYearOrDate(c.issueDate) : "",
-                          url: c.url || c.certificateUrl || "",
-                          link: c.url || c.certificateUrl || "",
+                          id: `cert-${Date.now()}-${c.id || Math.random()}`,
+                          name: titleVal,
+                          title: titleVal,
+                          issuer: issuerVal,
+                          issuedBy: issuerVal,
+                          date: dateVal,
+                          issueDate: dateVal,
+                          url: urlVal,
+                          link: urlVal,
                         };
-                        onChange({
-                          ...resumeData,
-                          certifications: [newCert, ...certifications],
-                        });
+                        updateCertificationsList([newCert, ...certifications]);
                       }
                     }
                     e.target.value = "";
@@ -2319,7 +2415,7 @@ export default function ResumeEditorPanel({
                     </label>
                     <input
                       type="text"
-                      value={lang.name || ""}
+                      value={lang.name ?? lang.language ?? ""}
                       onChange={(e) =>
                         handleLangChange(idx, "name", e.target.value)
                       }
@@ -2332,7 +2428,7 @@ export default function ResumeEditorPanel({
                       Proficiency
                     </label>
                     <select
-                      value={lang.level || "Fluent"}
+                      value={lang.level || lang.proficiency || "Fluent"}
                       onChange={(e) =>
                         handleLangChange(idx, "level", e.target.value)
                       }

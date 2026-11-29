@@ -13,6 +13,7 @@ const initialState = {
   userResumes: [],      // Cached list of all user resumes
   isLoaded: false,      // Tracks whether userResumes has been loaded from backend
   currentResume: null,  // Single source of truth for active resume data
+  previousResume: null, // Snapshot prior to last AI merge for instant undo
   savedResume: null,    // Last saved state from DB
   resumeId: null,
   resumeTitle: "",
@@ -46,12 +47,27 @@ const resumeSlice = createSlice({
       }
     },
     mergeAlteredResume: (state, action) => {
-      if (action.payload) {
-        state.currentResume = mergeResumeData(state.currentResume, action.payload);
+      if (!action.payload) return;
+      const isEnvelope =
+        typeof action.payload === "object" &&
+        action.payload !== null &&
+        "alteredData" in action.payload;
+      const alteredData = isEnvelope ? action.payload.alteredData : action.payload;
+      const profileData = isEnvelope ? action.payload.profileData || null : null;
+      if (alteredData) {
+        state.previousResume = state.currentResume;
+        state.currentResume = mergeResumeData(state.currentResume, alteredData, profileData);
+      }
+    },
+    revertAlteredResume: (state) => {
+      if (state.previousResume) {
+        state.currentResume = state.previousResume;
+        state.previousResume = null;
       }
     },
     setSavedResume: (state, action) => {
       state.savedResume = action.payload;
+      state.previousResume = null;
       state.lastSavedAt = new Date().toISOString();
     },
     setResumeMetadata: (state, action) => {
@@ -68,6 +84,7 @@ const resumeSlice = createSlice({
     },
     resetResume: (state) => {
       state.currentResume = null;
+      state.previousResume = null;
       state.savedResume = null;
       state.resumeId = null;
       state.resumeTitle = "";
@@ -194,6 +211,7 @@ export const {
   setCurrentResume,
   updateCurrentResume,
   mergeAlteredResume,
+  revertAlteredResume,
   setSavedResume,
   setResumeMetadata,
   setTemplateSlug,

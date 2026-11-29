@@ -8,6 +8,8 @@
  * - Automatic alias fallback normalization (jobTitle -> role, companyName -> company, etc.)
  */
 
+import { pickFirstArrayFromCandidates } from '../../../utils/resumeSchema.js';
+
 function toSafeHref(url = '') {
   const s = String(url || '').trim();
   if (!s) return '';
@@ -106,8 +108,8 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
   const summary = raw.summary || personal.summary || personal.bio || raw.about || '';
   const hasSummarySection = Boolean(summary || title);
 
-  const rawExp = raw.experience || raw.workExperiences || raw.experiences || raw.workExperience || [];
-  const experience = (Array.isArray(rawExp) ? rawExp : []).map(exp => {
+  const rawExp = pickFirstArrayFromCandidates(raw.experience, raw.workExperiences, raw.experiences, raw.workExperience);
+  const experience = rawExp.map(exp => {
     const role = exp.role || exp.jobTitle || exp.title || exp.position || '';
     const company = exp.company || exp.companyName || exp.employer || '';
     const startDate = exp.startDate || exp.joinDate || '';
@@ -137,8 +139,8 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
     };
   });
 
-  const rawEdu = raw.education || raw.educations || [];
-  const education = (Array.isArray(rawEdu) ? rawEdu : []).map(edu => {
+  const rawEdu = pickFirstArrayFromCandidates(raw.education, raw.educations);
+  const education = rawEdu.map(edu => {
     const educationLevel = edu.educationLevel || edu.educationType || '';
     const degree = edu.degree || educationLevel || '';
     const rawFieldOfStudy = edu.fieldOfStudy || edu.specialization || edu.major || '';
@@ -298,8 +300,8 @@ export function normalizeResumeData(raw = {}, templateHtml = '') {
     };
   });
 
-  const rawCerts = raw.certifications || raw.certificates || [];
-  const certifications = (Array.isArray(rawCerts) ? rawCerts : []).map(c => {
+  const rawCerts = pickFirstArrayFromCandidates(raw.certifications, raw.certificates);
+  const certifications = rawCerts.map(c => {
     const name = c.name || c.title || '';
     const issuer = c.issuer || c.issuedBy || c.organization || '';
     const date = c.date || c.issueDate || '';

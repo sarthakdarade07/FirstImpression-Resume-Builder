@@ -138,8 +138,9 @@ const useJDAssistant = ({ resumeId = null }) => {
       );
 
       // Use preview data returned directly — no extra fetch, no auto-save
-      const parsedData = response.data?.updatedResumeDataJson
-        ? JSON.parse(response.data.updatedResumeDataJson)
+      const rawUpdated = response.data?.updatedResumeDataJson ?? response.data?.updatedResumeData ?? response.data?.resumeJson;
+      const parsedData = rawUpdated
+        ? (typeof rawUpdated === "string" ? JSON.parse(rawUpdated) : rawUpdated)
         : null;
 
       setTailorResult(parsedData);
