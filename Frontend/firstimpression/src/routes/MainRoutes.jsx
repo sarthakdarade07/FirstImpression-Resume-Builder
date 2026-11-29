@@ -13,6 +13,7 @@ const ResumeStudioPage = lazy(() => import("../pages/ResumeStudioPage"));
 const FeaturesPage = lazy(() => import("../pages/FeaturesPage"));
 const AboutUsPage = lazy(() => import("../pages/AboutUsPage"));
 const Page404 = lazy(() => import("../pages/Page404"));
+const TemplatesPage = lazy(() => import("../pages/TemplatesPage"));
 
 import CentralLoader from "../pages/CentralLoader";
 
@@ -54,7 +55,7 @@ function MainRoutes() {
 
         <Route
           path={routes.TEMPLATES}
-          element={<DashboardPage initialTab="Templates" />}
+          element={<TemplatesPage />}
         />
 
         <Route path={routes.FEATURES} element={<FeaturesPage />} />

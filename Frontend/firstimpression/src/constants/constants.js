@@ -3,5 +3,5 @@ export const constants = {
   GITHUB: "https://github.com/sarthakdarade07/FirstImpression-Resume-Builder",
   LINKEDIN: "https://www.linkedin.com/in/sarthak-darade-710274341/",
   INSTAGRAM: "https://www.instagram.com/sarth_darade_07/",
-  CONTACT_NUMBER: +917757869128
+  CONTACT_NUMBER: 7757869128
 };

@@ -17,7 +17,7 @@ export default function AboutUsPage() {
 
   return (
     <>
-      <title>content="First Impression | AI Resume Builder | About US"</title>
+      <title>First Impression | AI Resume Builder | About US</title>
       <meta
         name="description"
         content="Discover FirstImpression, an AI-powered resume platform helping job seekers build professional, ATS-friendly resumes, tailor them to job descriptions, and improve their chances of standing out."
