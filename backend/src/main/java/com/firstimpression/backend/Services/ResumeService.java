@@ -2,8 +2,10 @@ package com.firstimpression.backend.Services;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -47,22 +49,20 @@ public class ResumeService {
 			"keywords" };
 
 	// ── Centralized field config ─────────────────────────────────────────────────
-	// What fields (+ id) are sent to Gemini from each section of the RESUME JSON.
-	// Resume now uses profile-schema keys (workExperiences, title, etc.).
-	private static final Map<String, String[]> RESUME_SECTION_FIELDS = Map.of(
+	// Single source of truth for fields (+ id) sent to AI per section, and non-AI metadata
+	// fields preserved/hydrated back onto AI output items.
+	private static final Map<String, String[]> AI_SECTION_FIELDS = Map.of(
 		"workExperiences", new String[]{"id", "companyName", "jobTitle", "description", "technologies"},
 		"projects",        new String[]{"id", "title", "description", "technologies"},
 		"skills",          new String[]{"id", "title", "level"},
 		"certifications",  new String[]{"id", "title", "issuedBy"}
 	);
 
-	// What fields (+ id) are sent to Gemini from each section of the PROFILE JSON.
-	// ProfileResponse uses the same key names as the resume after schema alignment.
-	private static final Map<String, String[]> PROFILE_SECTION_FIELDS = Map.of(
-		"workExperiences", new String[]{"id", "companyName", "jobTitle", "description", "technologies"},
-		"projects",        new String[]{"id", "title", "description", "technologies"},
-		"skills",          new String[]{"id", "title", "level"},
-		"certifications",  new String[]{"id", "title", "issuedBy"}
+	private static final Map<String, String[]> HYDRATE_PRESERVED_FIELDS = Map.of(
+		"workExperiences", new String[]{"location", "startDate", "joinDate", "endDate", "current", "highlights"},
+		"projects",        new String[]{"projectLink", "link", "url", "startDate", "endDate", "highlights"},
+		"certifications",  new String[]{"issueDate", "date", "expiryDate", "url", "link"},
+		"skills",          new String[]{}
 	);
 
 	// Sections AI is allowed to alter (used in both tailor and update flows).
@@ -196,9 +196,9 @@ public class ResumeService {
 			    return Map.of("message", message);
 			}
 
-			updatedSections = resumeJson;
+			updatedSections = hydrateAiSections(resumeJson, originalResumeJson, null);
 
-			// Return ONLY the altered sections JSON from Gemini (no personalInformation/educations)
+			// Return ONLY the altered sections JSON from Gemini (hydrated with non-AI metadata)
 			String updatedResumeJson = objectMapper.writeValueAsString(updatedSections);
 
 			log.info("update resume preview built (not saved): {}", resumeId);
@@ -293,8 +293,9 @@ public class ResumeService {
 			}
 		}
 
-		// 8. Return ONLY the altered sections payload from Gemini (no merging with old resume)
-		String alteredDataJson = alteredNode.toString();
+		// 8. Hydrate non-AI metadata (dates, links, locations) onto altered items without re-adding deleted items
+		JsonNode hydratedAlteredNode = hydrateAiSections(alteredNode, targetResumeJson, profile);
+		String alteredDataJson = hydratedAlteredNode.toString();
 
 		// 9. Build and return response
 		Object alteredDataObject = null;
@@ -333,21 +334,145 @@ public class ResumeService {
 		}
 	}
 
-	/** Trims profile DTO to only the fields Gemini needs (uses PROFILE_SECTION_FIELDS). */
+	/** Trims profile DTO to only the fields Gemini needs (uses AI_SECTION_FIELDS). */
 	private String buildTrimmedProfileJson(ProfileResponse profile) {
 		if (profile == null) return "{}";
 		JsonNode tree = objectMapper.valueToTree(profile);
-		return buildTrimmedJson(tree, PROFILE_SECTION_FIELDS);
+		return buildTrimmedJson(tree, AI_SECTION_FIELDS);
 	}
 
-	/** Trims stored resumeJson to only the fields Gemini needs (uses RESUME_SECTION_FIELDS). */
-	private String buildTrimmedResumeJson(String resumeJson) {
+	/** Trims stored resumeJson to only the fields Gemini needs (uses AI_SECTION_FIELDS). */
+	String buildTrimmedResumeJson(String resumeJson) {
 		if (resumeJson == null || resumeJson.isBlank()) return "{}";
 		try {
-			return buildTrimmedJson(objectMapper.readTree(resumeJson), RESUME_SECTION_FIELDS);
+			return buildTrimmedJson(objectMapper.readTree(resumeJson), AI_SECTION_FIELDS);
 		} catch (Exception e) {
 			return "{}";
 		}
+	}
+
+	/**
+	 * Hydrates non-AI metadata fields (dates, links, location, highlights) from originalResumeJson
+	 * and profile onto each item returned by AI while preserving AI's exact list membership & order.
+	 */
+	JsonNode hydrateAiSections(JsonNode aiRoot, String originalResumeJson, ProfileResponse profile) {
+		if (aiRoot == null || !aiRoot.isObject()) return aiRoot;
+
+		JsonNode originalTree = null;
+		if (originalResumeJson != null && !originalResumeJson.isBlank()) {
+			try {
+				originalTree = objectMapper.readTree(originalResumeJson);
+			} catch (Exception ignored) {
+			}
+		}
+		JsonNode profileTree = profile != null ? objectMapper.valueToTree(profile) : null;
+
+		for (String section : ALTERABLE_SECTIONS) {
+			JsonNode aiArr = resolveSectionArray(aiRoot, section);
+			if (aiArr == null || !aiArr.isArray()) continue;
+
+			List<JsonNode> pool = new ArrayList<>();
+			addSectionItemsToPool(originalTree, section, pool);
+			addSectionItemsToPool(profileTree, section, pool);
+			if (pool.isEmpty()) continue;
+
+			String[] preservedFields = HYDRATE_PRESERVED_FIELDS.getOrDefault(section, new String[0]);
+			Set<Integer> usedIndices = new HashSet<>();
+
+			for (JsonNode aiNode : aiArr) {
+				if (!aiNode.isObject()) continue;
+				ObjectNode aiObj = (ObjectNode) aiNode;
+				int matchIdx = findPoolMatchIndex(section, pool, aiObj, usedIndices);
+				if (matchIdx == -1) continue;
+
+				usedIndices.add(matchIdx);
+				JsonNode source = pool.get(matchIdx);
+				if (!aiObj.hasNonNull("id") && source.hasNonNull("id")) {
+					aiObj.set("id", source.get("id"));
+				}
+				for (String field : preservedFields) {
+					if (!aiObj.hasNonNull(field) && source.hasNonNull(field)) {
+						aiObj.set(field, source.get(field));
+					}
+				}
+			}
+		}
+		return aiRoot;
+	}
+
+	private void addSectionItemsToPool(JsonNode root, String section, List<JsonNode> pool) {
+		if (root == null || !root.isObject()) return;
+		JsonNode arr = resolveSectionArray(root, section);
+		if (arr == null || !arr.isArray()) return;
+		for (JsonNode item : arr) {
+			if (item != null && item.isObject()) {
+				pool.add(item);
+			}
+		}
+	}
+
+	private int findPoolMatchIndex(String section, List<JsonNode> pool, JsonNode aiItem, Set<Integer> usedIndices) {
+		String aiId = aiItem.hasNonNull("id") ? aiItem.get("id").asText() : null;
+		if (aiId != null && !aiId.isBlank()) {
+			for (int i = 0; i < pool.size(); i++) {
+				if (usedIndices.contains(i)) continue;
+				JsonNode candidate = pool.get(i);
+				if (candidate.hasNonNull("id")) {
+					String cid = candidate.get("id").asText();
+					if (cid.equals(aiId) || cid.endsWith("-" + aiId) || aiId.endsWith("-" + cid)) {
+						return i;
+					}
+				}
+			}
+		}
+
+		String aiNatKey = buildNaturalKey(section, aiItem);
+		if (!aiNatKey.isEmpty()) {
+			for (int i = 0; i < pool.size(); i++) {
+				if (usedIndices.contains(i)) continue;
+				if (aiNatKey.equals(buildNaturalKey(section, pool.get(i)))) {
+					return i;
+				}
+			}
+		}
+
+		if ("workExperiences".equals(section)) {
+			String aiCompany = textValue(firstNonNull(aiItem, "companyName", "company", "employer"));
+			if (!aiCompany.isEmpty()) {
+				int found = -1;
+				for (int i = 0; i < pool.size(); i++) {
+					if (usedIndices.contains(i)) continue;
+					String candCompany = textValue(firstNonNull(pool.get(i), "companyName", "company", "employer"));
+					if (aiCompany.equals(candCompany)) {
+						if (found != -1) return -1; // ambiguous
+						found = i;
+					}
+				}
+				return found;
+			}
+		}
+		return -1;
+	}
+
+	private String buildNaturalKey(String section, JsonNode item) {
+		if (item == null || !item.isObject()) return "";
+		return switch (section) {
+			case "workExperiences" -> {
+				String company = textValue(firstNonNull(item, "companyName", "company", "employer", "organization"));
+				String role = textValue(firstNonNull(item, "jobTitle", "role", "position", "title"));
+				yield (!company.isEmpty() && !role.isEmpty()) ? company + "::" + role : (!company.isEmpty() ? company : role);
+			}
+			case "certifications" -> {
+				String title = textValue(firstNonNull(item, "title", "name"));
+				String issuer = textValue(firstNonNull(item, "issuedBy", "issuer", "organization"));
+				yield (!title.isEmpty() && !issuer.isEmpty()) ? title + "::" + issuer : title;
+			}
+			default -> textValue(firstNonNull(item, "title", "name", "skill", "skillName"));
+		};
+	}
+
+	private String textValue(JsonNode node) {
+		return (node != null && !node.isNull()) ? node.asText("").trim().toLowerCase() : "";
 	}
 
 	/**
@@ -366,9 +491,9 @@ public class ResumeService {
 
 			// 4 alterable sections — each trimmed to its allowed fields + id
 			for (String section : ALTERABLE_SECTIONS) {
-				JsonNode arr = tree.get(section);
+				JsonNode arr = resolveSectionArray(tree, section);
 				if (arr != null && arr.isArray()) {
-					ArrayNode out = trimSectionForAI(arr, sectionFields.get(section));
+					ArrayNode out = trimSectionForAI(section, arr, sectionFields.get(section));
 					if (!out.isEmpty()) trimmed.set(section, out);
 				}
 			}
@@ -379,24 +504,91 @@ public class ResumeService {
 		}
 	}
 
+	private JsonNode resolveSectionArray(JsonNode tree, String section) {
+		JsonNode primary = tree.get(section);
+		if (primary != null && primary.isArray() && !primary.isEmpty()) {
+			return primary;
+		}
+		if ("workExperiences".equals(section)) {
+			for (String alias : new String[]{"experience", "experiences", "workExperience"}) {
+				JsonNode alt = tree.get(alias);
+				if (alt != null && alt.isArray() && !alt.isEmpty()) return alt;
+			}
+		} else if ("certifications".equals(section)) {
+			JsonNode alt = tree.get("certificates");
+			if (alt != null && alt.isArray() && !alt.isEmpty()) return alt;
+		}
+		return primary;
+	}
+
 	/**
-	 * Picks only the specified fields (always including id) from each item in an array.
-	 * Used by both resume and profile trimming.
+	 * Picks only the specified fields (always including id) from each item in an array,
+	 * resolving common frontend aliases (e.g. role -> jobTitle, company -> companyName, name -> title).
 	 */
-	private ArrayNode trimSectionForAI(JsonNode array, String[] fields) {
+	private ArrayNode trimSectionForAI(String section, JsonNode array, String[] fields) {
 		ArrayNode out = objectMapper.createArrayNode();
 		if (array == null || fields == null) return out;
 		for (JsonNode item : array) {
-			if (!item.isObject()) continue;
-			ObjectNode obj = objectMapper.createObjectNode();
-			// id is always included if present
-			if (item.hasNonNull("id")) obj.set("id", item.get("id"));
-			for (String f : fields) {
-				if (!f.equals("id") && item.hasNonNull(f)) obj.set(f, item.get(f));
+			if ("skills".equals(section)) {
+				if (item.isTextual()) {
+					ObjectNode obj = objectMapper.createObjectNode();
+					obj.put("title", item.asText());
+					out.add(obj);
+					continue;
+				}
+				if (item.isObject() && (item.has("items") || item.has("skills"))) {
+					JsonNode nested = item.has("items") ? item.get("items") : item.get("skills");
+					if (nested != null && nested.isArray()) {
+						for (JsonNode sub : nested) {
+							if (sub.isTextual()) {
+								ObjectNode obj = objectMapper.createObjectNode();
+								obj.put("title", sub.asText());
+								out.add(obj);
+							} else if (sub.isObject()) {
+								ObjectNode obj = trimItemFields(section, sub, fields);
+								if (obj.size() > 0) out.add(obj);
+							}
+						}
+					}
+					continue;
+				}
 			}
+			if (!item.isObject()) continue;
+			ObjectNode obj = trimItemFields(section, item, fields);
 			if (obj.size() > 0) out.add(obj);
 		}
 		return out;
+	}
+
+	private ObjectNode trimItemFields(String section, JsonNode item, String[] fields) {
+		ObjectNode obj = objectMapper.createObjectNode();
+		if (item.hasNonNull("id")) obj.set("id", item.get("id"));
+		for (String f : fields) {
+			if ("id".equals(f)) continue;
+			JsonNode val = resolveFieldAlias(section, item, f);
+			if (val != null && !val.isNull()) obj.set(f, val);
+		}
+		return obj;
+	}
+
+	private JsonNode resolveFieldAlias(String section, JsonNode item, String field) {
+		if (item.hasNonNull(field)) return item.get(field);
+		return switch (field) {
+			case "jobTitle" -> firstNonNull(item, "role", "position", "title");
+			case "companyName" -> firstNonNull(item, "company", "employer", "organization");
+			case "title" -> firstNonNull(item, "name", "skill", "skillName");
+			case "issuedBy" -> firstNonNull(item, "issuer", "organization");
+			case "description" -> "workExperiences".equals(section) ? firstNonNull(item, "jobDescription") : null;
+			case "level" -> "skills".equals(section) ? firstNonNull(item, "proficiency") : null;
+			default -> null;
+		};
+	}
+
+	private JsonNode firstNonNull(JsonNode item, String... keys) {
+		for (String k : keys) {
+			if (item.hasNonNull(k)) return item.get(k);
+		}
+		return null;
 	}
 
 
@@ -431,7 +623,7 @@ public class ResumeService {
 				REQUIRED JSON SCHEMA:
 				{
 				  "alteredResumeData": {
-				      "summary": "Tailored 3-4 sentence high-impact ATS professional summary..."
+				    "summary": "Tailored 3-4 sentence high-impact ATS professional summary...",
 				    "workExperiences": [
 				      {
 				        "id": "<preserve exact id from input>",
@@ -463,51 +655,49 @@ public class ResumeService {
 		return prompt;
 	}
 
-	private String buildUpdatePrompt(String currentJdJson, String userQuery) {
+	String buildUpdatePrompt(String currentResumeJson, String userQuery) {
 		String template = """
-				 You are an AI Resume Data Editor.
+				You are a surgical AI Resume JSON Editor.
 
-        You are given the current structured Resume JSON and a user instruction.
+				CURRENT RESUME JSON:
+				{CURRENT_JSON}
 
-        CURRENT RESUME JSON:
+				USER INSTRUCTION:
+				{USER_QUERY}
 
-        {CURRENT_JSON}
+				TASK:
+				Decide whether the user instruction requests an actual edit to the resume.
 
-        USER INSTRUCTION:
+				OUTPUT FORMAT (valid JSON only, no markdown or code fences):
+				1. If NO resume edit is needed (e.g., a question or unclear request), return ONLY:
+				{
+				  "message": "Brief explanation of why no update was made."
+				}
 
-        {USER_QUERY}
+				2. If a resume edit IS needed, return ONLY:
+				{
+				  "message": "Brief 1-2 line summary of the exact edit made.",
+				  "resumeJson": { ...ONLY the modified top-level section(s)... }
+				}
 
-        Determine whether the user's instruction requires a change to the resume.
-        IMPORTANT OUTPUT RULE:
-        If the user instruction does NOT require any change to the resume, DO NOT return, copy, repeat, or include the current resume data in the response.
-        In such cases, return ONLY:
-        {
-          "message": "Short message explaining why no resume update was made."
-        }
-        If the user instruction DOES require a resume change, return:
-        {
-          "message": "Short 1-2 line description of the change.",
-          "resumeJson": { updated resume JSON }
-        }
-        RULES:
-        1. Modify only what the user's instruction requires.
-        2. Preserve all unrelated existing information, keys, values, and structure exactly.
-        3. Do not invent, fabricate, assume, or add information that is not supported by the existing resume.
-        4. If the user asks to add information, add it only to the appropriate existing field.
-        5. If the user asks to remove information, remove only the specifically requested information.
-        6. Keep the existing JSON structure and field names unchanged.
-        7. Do not create new sections or fields unless explicitly required by the user's instruction.
-        8. When a resume change is required, return the complete updated resumeJson, including unchanged sections.
-        9. When no resume change is required, NEVER return resumeJson. Do not copy or repeat CURRENT_RESUME_JSON.
-        10. Return ONLY valid JSON.
-        11. Do not use Markdown or code fences.
-        12. The response may contain ONLY these fields:
-            - "message"
-            - "resumeJson" only when an actual resume change is required.
+				STRICT EDITING RULES:
+				1. Edit ONLY the specific field(s) requested by the user. Do NOT alter, paraphrase, reformat, or touch any other field or section.
+				2. Inside "resumeJson", send ONLY the section(s) and field(s) that were actually updated — do NOT resend unchanged sections or unchanged fields:
+				   - For a scalar field (e.g., "summary"): send only { "summary": "updated text" }.
+				   - For a modified object inside an array ("workExperiences", "projects", "skills", "certifications"): send ONLY its identifier ("id", or "title"/"name" if no "id" exists) plus the specific field(s) that changed. Do NOT include unchanged fields (like "description", "technologies", "companyName", "issuedBy") unless the user asked to change them.
+				   - Example (job title update): "resumeJson": { "workExperiences": [ { "id": 3, "jobTitle": "Senior Java Developer" } ] }
+				   - Example (project description update): "resumeJson": { "projects": [ { "id": 17, "description": "Updated description..." }, { "id": 23 } ] }
+				   - Example (delete project 20): "resumeJson": { "projects": [ { "id": 17 }, { "id": 23 }, { "id": 24 } ] }
+				3. When updating an array section ("workExperiences", "projects", "skills", "certifications"):
+				   - Include every item that should remain in that array in the desired order, using only its identifier ({"id": ...} or {"title": ...} if no "id") for unchanged sibling items.
+				   - Omit an item ONLY when the user explicitly asked to remove or delete it.
+				4. Do NOT invent, assume, or add unsupported facts, technologies, metrics, or sections.
+				5. Keep existing key names unchanged ("summary", "workExperiences", "jobTitle", "companyName", "projects", "skills", "certifications", "issuedBy").
+				6. Allowed top-level response keys are strictly "message" and (only when changed) "resumeJson".
 				""";
 
-		return template.replace("{CURRENT_JSON}", currentJdJson != null ? currentJdJson : "{}").replace("{USER_QUERY}",
-				userQuery);
+		return template.replace("{CURRENT_JSON}", currentResumeJson != null ? currentResumeJson : "{}")
+				.replace("{USER_QUERY}", userQuery != null ? userQuery : "");
 	}
 
 	private JsonNode sanitizeAndParseJson(String raw) {

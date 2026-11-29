@@ -67,6 +67,8 @@ public class SecurityConfig {
 			"http://localhost:3000",
 			"http://localhost:5173",
 			"https://*.vercel.app",
+			"https://firstimpression.live",
+			"https://www.firstimpression.live",
 			frontendBaseurl != null && !frontendBaseurl.isBlank() ? frontendBaseurl.trim().replaceAll("/+$", "") : ""
 		));
 		corsConfiguration.setAllowedMethods(Arrays.asList("GET", "PUT", "POST", "PATCH", "DELETE", "OPTIONS")); 
