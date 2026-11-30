@@ -6,16 +6,26 @@ import { useSelector, useDispatch } from 'react-redux';
 import { routes } from '../../routes/routes';
 import { logout } from '../../redux/slices/authslice';
 
-const UserMenu = ({ isOpen, onClose}) => {
+const UserMenu = ({ isOpen, onClose, onBeforeNavigate = null }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const menuRef = useRef(null);
   const user = useSelector((state) => state.auth.user) || localStorage.getItem('jwtToken');
 
-  const handleLogout = () => {
+  const runWithGuard = (action) => {
     onClose();
-    dispatch(logout());
-    navigate(routes.SIGNIN, { replace: true });
+    if (onBeforeNavigate) {
+      onBeforeNavigate(action);
+    } else {
+      action();
+    }
+  };
+
+  const handleLogout = () => {
+    runWithGuard(() => {
+      dispatch(logout());
+      navigate(routes.SIGNIN, { replace: true });
+    });
   };
 
   // Close the dropdown when clicking anywhere outside of it
@@ -98,7 +108,7 @@ const UserMenu = ({ isOpen, onClose}) => {
             ].map((item, idx) => (
               <button
                 key={idx}
-                onClick={item.action}
+                onClick={item.action ? () => runWithGuard(item.action) : undefined}
                 className="flex w-full items-center justify-between p-2.5 hover:bg-[var(--theme-red-start)]/10 rounded-xl transition-all duration-200 text-left group mb-1 last:mb-0">
                 <div className="flex items-center gap-3">
                   <div className="bg-[var(--theme-red-start)]/5 p-2 rounded-lg group-hover:bg-white group-hover:shadow-sm border border-transparent group-hover:border-[var(--theme-red-start)]/20 transition-all">

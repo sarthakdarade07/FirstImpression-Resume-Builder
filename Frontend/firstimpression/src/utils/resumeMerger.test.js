@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mergeResumeData } from "./resumeMerger.js";
+import { hasResumeUnsavedChanges } from "./resumeSchema.js";
 import { HtmlTemplateEngine } from "../components/templates/engine/HtmlTemplateEngine.js";
 
 test("removes omitted project (Cloud-Based Web Application) while preserving remaining projects metadata and HTML output", () => {
@@ -213,4 +214,109 @@ test("handles minimal id-only and changed-field-only payloads without dropping f
   assert.equal(merged.projects[0].id, 17);
   assert.equal(merged.projects[0].title, "AI Resume Builder");
   assert.equal(merged.projects[0].link, "https://a.dev");
+});
+
+test("hasResumeUnsavedChanges detects clean, edited, reverted, title/template, preview, and new-resume states", () => {
+  const saved = { personal: { name: "Alex" }, summary: "Original" };
+  const loaded = { _id: "r1", title: "Backend Resume", templateSlug: "modern-clean" };
+
+  // Clean saved resume
+  assert.equal(
+    hasResumeUnsavedChanges({
+      activeResumeData: saved,
+      savedResumeData: saved,
+      loadedResume: loaded,
+      resumeId: "r1",
+      resumeTitle: "Backend Resume",
+      activeSlug: "modern-clean",
+    }),
+    false
+  );
+
+  // Content edited (manual or AI)
+  assert.equal(
+    hasResumeUnsavedChanges({
+      activeResumeData: { personal: { name: "Alex" }, summary: "Updated" },
+      savedResumeData: saved,
+      loadedResume: loaded,
+      resumeId: "r1",
+      resumeTitle: "Backend Resume",
+      activeSlug: "modern-clean",
+    }),
+    true
+  );
+
+  // New object reference with identical serialized content (reverted edit)
+  assert.equal(
+    hasResumeUnsavedChanges({
+      activeResumeData: { personal: { name: "Alex" }, summary: "Original" },
+      savedResumeData: saved,
+      loadedResume: loaded,
+      resumeId: "r1",
+      resumeTitle: "Backend Resume",
+      activeSlug: "modern-clean",
+    }),
+    false
+  );
+
+  // Title changed
+  assert.equal(
+    hasResumeUnsavedChanges({
+      activeResumeData: saved,
+      savedResumeData: saved,
+      loadedResume: loaded,
+      resumeId: "r1",
+      resumeTitle: "Senior Backend Resume",
+      activeSlug: "modern-clean",
+    }),
+    true
+  );
+
+  // Template changed
+  assert.equal(
+    hasResumeUnsavedChanges({
+      activeResumeData: saved,
+      savedResumeData: saved,
+      loadedResume: loaded,
+      resumeId: "r1",
+      resumeTitle: "Backend Resume",
+      activeSlug: "executive-sidebar",
+    }),
+    true
+  );
+
+  // Preview mode and loading suppress unsaved state
+  assert.equal(
+    hasResumeUnsavedChanges({
+      isPreviewMode: true,
+      activeResumeData: { personal: { name: "Changed" } },
+      savedResumeData: saved,
+    }),
+    false
+  );
+  assert.equal(
+    hasResumeUnsavedChanges({
+      isLoading: true,
+      activeResumeData: { personal: { name: "Changed" } },
+      savedResumeData: saved,
+    }),
+    false
+  );
+
+  // Unsaved brand-new resume compared against baseResumeData
+  const base = { personal: { name: "Alex" }, summary: "From Profile" };
+  assert.equal(
+    hasResumeUnsavedChanges({
+      currentResume: base,
+      baseResumeData: base,
+    }),
+    false
+  );
+  assert.equal(
+    hasResumeUnsavedChanges({
+      currentResume: { personal: { name: "Alex" }, summary: "Edited Draft" },
+      baseResumeData: base,
+    }),
+    true
+  );
 });

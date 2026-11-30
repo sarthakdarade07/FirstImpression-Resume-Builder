@@ -41,6 +41,8 @@ import {
   updateResumeThunk,
 } from '../redux/thunks/resumeThunks';
 import ResumeAssistantDrawer from '../components/resume/ResumeAssistantDrawer';
+import ConfirmModal from '../components/modals/ConfirmModal';
+import { hasResumeUnsavedChanges } from '../utils/resumeSchema';
 
 export default function ResumeStudioPage() {
   const navigate = useNavigate();
@@ -86,6 +88,13 @@ export default function ResumeStudioPage() {
   const [toastMessage, setToastMessage] = useState('');
   const [showToast, setShowToast] = useState(false);
   const [isJdDrawerOpen, setIsJdDrawerOpen] = useState(false);
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    title: '',
+    text: '',
+    onYes: null,
+    onNo: null,
+  });
 
   const setResumeTitle = (title) => {
     setResumeTitleState(title);
@@ -189,7 +198,46 @@ export default function ResumeStudioPage() {
   // Single source of truth for active resume data (powered by Redux)
   const activeResumeData = currentResume || baseResumeData;
 
-  const handleSaveResume = async () => {
+  const hasUnsavedChanges = useMemo(
+    () =>
+      hasResumeUnsavedChanges({
+        isPreviewMode,
+        isLoading: isLoadingResume,
+        activeResumeData,
+        savedResumeData,
+        currentResume,
+        baseResumeData,
+        loadedResume,
+        resumeId,
+        resumeTitle,
+        activeSlug,
+      }),
+    [
+      isPreviewMode,
+      isLoadingResume,
+      activeResumeData,
+      savedResumeData,
+      currentResume,
+      baseResumeData,
+      loadedResume,
+      resumeId,
+      resumeTitle,
+      activeSlug,
+    ]
+  );
+
+  // Warn on browser tab close / reload when unsaved changes exist
+  useEffect(() => {
+    if (!hasUnsavedChanges) return undefined;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+  const handleSaveResume = async ({ skipUrlUpdate = false } = {}) => {
     setIsSaving(true);
     const dataToSave = activeResumeData;
     try {
@@ -214,6 +262,7 @@ export default function ResumeStudioPage() {
         setToastMessage('Changes saved to your resume!');
         setShowToast(true);
         setTimeout(() => setShowToast(false), 3500);
+        return true;
       } else {
         // Create new resume if not yet created, saving the current edited content
         const title = resumeTitle || `${authUser?.name || authUser?.fullName || 'My'} ${currentTemplate?.name || 'Resume'}`;
@@ -230,20 +279,58 @@ export default function ResumeStudioPage() {
         dispatch(setSavedResume(dataToSave));
         dispatch(setCurrentResume(dataToSave));
         dispatch(setResumeMetadata({ resumeId: created.id, resumeTitle: created.title, templateSlug: currentTemplate.slug }));
-        setSearchParams({ template: currentTemplate.slug, resumeId: created.id, edit: 'true' });
+        if (!skipUrlUpdate) {
+          setSearchParams({ template: currentTemplate.slug, resumeId: created.id, edit: 'true' });
+        }
         setLastSaved(new Date());
         setToastMessage(`Resume created and saved to your account!`);
         setShowToast(true);
         setTimeout(() => setShowToast(false), 4500);
+        return true;
       }
     } catch (err) {
       console.error('Failed to save resume:', err);
       setToastMessage('Failed to save resume. Please try again.');
       setShowToast(true);
       setTimeout(() => setShowToast(false), 3500);
+      return false;
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const closeConfirmModal = () => {
+    setConfirmModal({ isOpen: false, title: '', text: '', onYes: null, onNo: null });
+  };
+
+  const handleGuardedExit = (proceedExit) => {
+    if (!hasUnsavedChanges) {
+      resumeApi.clearActiveDraft();
+      proceedExit();
+      return;
+    }
+
+    setConfirmModal({
+      isOpen: true,
+      title: 'Save Unsaved Changes?',
+      text: 'You have unsaved changes in your resume. Do you want to save them before closing?',
+      onYes: async () => {
+        const saved = await handleSaveResume({ skipUrlUpdate: true });
+        if (saved) {
+          closeConfirmModal();
+          resumeApi.clearActiveDraft();
+          proceedExit();
+        }
+      },
+      onNo: () => {
+        closeConfirmModal();
+        resumeApi.clearActiveDraft();
+        if (savedResumeData) {
+          dispatch(setCurrentResume(savedResumeData));
+        }
+        proceedExit();
+      },
+    });
   };
 
   const handleUseThisTemplate = async () => {
@@ -385,10 +472,7 @@ export default function ResumeStudioPage() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => {
-                resumeApi.clearActiveDraft();
-                navigate(-1);
-              }}
+              onClick={() => handleGuardedExit(() => navigate(-1))}
               className="p-1.5 sm:p-2 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 text-gray-500 hover:text-theme-red-start hover:border-theme-red-start/30 transition-all shadow-sm flex items-center justify-center shrink-0"
               title="Back to Dashboard">
               <ArrowLeft className="w-5 h-5" strokeWidth={2.5} />
@@ -396,10 +480,7 @@ export default function ResumeStudioPage() {
 
             <div
               className="flex items-center cursor-pointer hover:opacity-80 transition-opacity"
-              onClick={() => {
-                resumeApi.clearActiveDraft();
-                navigate(routes.DASHBOARD);
-              }}>
+              onClick={() => handleGuardedExit(() => navigate(routes.DASHBOARD))}>
               <img
                 src={logo}
                 alt="FirstImpression"
@@ -602,6 +683,7 @@ export default function ResumeStudioPage() {
                 <UserMenu
                   isOpen={isUserMenuOpen}
                   onClose={() => setIsUserMenuOpen(false)}
+                  onBeforeNavigate={handleGuardedExit}
                 />
               </div>
             )}
@@ -628,7 +710,9 @@ export default function ResumeStudioPage() {
           <button
             type="button"
             onClick={() =>
-              navigate(routes.DASHBOARD, { state: { activeTab: "My Resumes" } })
+              handleGuardedExit(() =>
+                navigate(routes.DASHBOARD, { state: { activeTab: "My Resumes" } })
+              )
             }
             className="ml-1 flex items-center gap-1 text-xs font-bold text-theme-red-start hover:text-theme-red bg-gray-800 hover:bg-gray-700 px-3 py-1.5 rounded-xl transition">
             <span>My Resumes</span>
@@ -794,6 +878,20 @@ export default function ResumeStudioPage() {
           )}
         </main>
       </div>
+      {/* Unsaved Changes Confirmation Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        title={confirmModal.title}
+        text={confirmModal.text}
+        yesText="Save & Close"
+        noText="Don't Save"
+        loadingText="Saving..."
+        isLoading={isSaving}
+        variant="warning"
+        onYes={confirmModal.onYes}
+        onNo={confirmModal.onNo}
+        onClose={closeConfirmModal}
+      />
     </div>
   );
 }

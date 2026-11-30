@@ -254,3 +254,51 @@ export function syncFieldsFromSchema(target, source, fieldDefs, skipKeys = ["id"
     }
   });
 }
+
+/**
+ * Determines whether the active resume has unsaved edits compared to the last saved baseline.
+ */
+export function hasResumeUnsavedChanges({
+  isPreviewMode = false,
+  isLoading = false,
+  activeResumeData = null,
+  savedResumeData = null,
+  currentResume = null,
+  baseResumeData = null,
+  loadedResume = null,
+  resumeId = null,
+  resumeTitle = "",
+  activeSlug = "",
+} = {}) {
+  if (isPreviewMode || isLoading) return false;
+
+  if (savedResumeData) {
+    if (activeResumeData && activeResumeData !== savedResumeData) {
+      try {
+        if (JSON.stringify(activeResumeData) !== JSON.stringify(savedResumeData)) {
+          return true;
+        }
+      } catch {
+        return true;
+      }
+    }
+    if (loadedResume) {
+      const savedTitle = loadedResume.title || "My Resume";
+      if ((resumeTitle || "") !== savedTitle) return true;
+      if (loadedResume.templateSlug && activeSlug && activeSlug !== loadedResume.templateSlug) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  if (!resumeId && !loadedResume && currentResume && baseResumeData && currentResume !== baseResumeData) {
+    try {
+      return JSON.stringify(currentResume) !== JSON.stringify(baseResumeData);
+    } catch {
+      return true;
+    }
+  }
+
+  return false;
+}
