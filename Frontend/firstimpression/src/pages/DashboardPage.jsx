@@ -11,6 +11,7 @@ import AtsScoreTab from "./ATSScore";
 import { routes } from "../routes/routes";
 import { fetchUserProfile } from "../redux/thunks/profileThunks";
 import { AlertCircle, ArrowRight } from "lucide-react";
+import Seo from "../components/seo/Seo";
 
 const DashboardPage = ({ initialTab }) => {
   const location = useLocation();
@@ -55,14 +56,7 @@ const DashboardPage = ({ initialTab }) => {
 
   return (
     <>
-      <title>Dashboard | FirstImpression</title>
-
-      <meta
-        name="description"
-        content="Manage your resumes, customize professional templates, check ATS scores, tailor resumes with AI, and create job-ready resumes with FirstImpression."
-      />
-
-      <meta name="robots" content="noindex, nofollow" />
+      <Seo routeKey="/dashboard" />
 
       <DashboardLayout activeTab={activeTab} setActiveTab={setActiveTab}>
         <div className="space-y-10 pb-16 pt-6">

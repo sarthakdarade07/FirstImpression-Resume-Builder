@@ -4,6 +4,7 @@ import SidebarPageLayout from '../components/dashboard/SidebarPageLayout';
 import FailedToast from '../components/notifications/FailedToast';
 import SuccessToast from '../components/notifications/SuccessToast';
 import useAccount from '../components/accountpage/hooks/useAccount';
+import Seo from '../components/seo/Seo';
 
 const AccountPage = () => {
   const {
@@ -61,6 +62,7 @@ const AccountPage = () => {
 
   return (
     <>
+      <Seo routeKey="/account" />
       <SidebarPageLayout
         sections={sections}
         activeTab={activeTab}

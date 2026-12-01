@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Heart, MailIcon, PhoneCallIcon } from 'lucide-react';
 import { routes } from '../routes/routes';
 import { constants } from '../constants/constants';
@@ -16,28 +17,33 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
           {/* Brand & Description */}
           <div className="lg:col-span-1 space-y-6">
-            <div className="flex items-center gap-2 text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
+            <Link
+              to={routes.HOME}
+              className="inline-flex items-center gap-2 text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
               <Sparkles className="w-6 h-6 text-[var(--theme-red)]" />
-              <span>First Impression</span>
-            </div>
+              <span>FirstImpression</span>
+            </Link>
             <p className="text-gray-400 text-sm leading-relaxed">
-              Elevate your career with stunning, ATS-friendly resumes. We help
-              you showcase your true potential and land your dream job faster.
+              Elevate your career with ATS-friendly resumes on FirstImpression. Build,
+              tailor to job descriptions, and showcase your potential to land your dream job.
             </p>
 
             <div className="flex items-center gap-4 pt-2">
               <a
                 href={`mailto:${constants.EMAIL}`}
+                aria-label="Email FirstImpression Support"
                 className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors border border-white/5">
                 <MailIcon size={20} />
               </a>
               <a
                 href={`tel:${constants.CONTACT_NUMBER}`}
+                aria-label="Call FirstImpression Support"
                 className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors border border-white/5">
                 <PhoneCallIcon size={20} />
               </a>
               <a
                 href={constants.LINKEDIN}
+                aria-label="FirstImpression Founder LinkedIn"
                 className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors border border-white/5">
                 <svg
                   className="w-4 h-4"
@@ -49,6 +55,7 @@ const Footer = () => {
 
               <a
                 href={constants.INSTAGRAM}
+                aria-label="FirstImpression Founder Instagram"
                 className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-colors border border-white/5">
                 <svg
                   className="w-4 h-4"
@@ -65,32 +72,32 @@ const Footer = () => {
             <h3 className="text-white font-semibold mb-6">Product</h3>
             <ul className="space-y-4">
               <li>
-                <a
-                  href={routes.DASHBOARD}
+                <Link
+                  to={routes.HOME}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Resume Builder
-                </a>
+                  FirstImpression Home
+                </Link>
               </li>
               <li>
-                <a
-                  href={routes.TEMPLATES}
+                <Link
+                  to={routes.RESUME}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Templates
-                </a>
+                  Online Resume Studio
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to={routes.TEMPLATES}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Cover Letters
-                </a>
+                  ATS Resume Templates
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to={routes.FEATURES}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Pricing
-                </a>
+                  AI Resume Features
+                </Link>
               </li>
             </ul>
           </div>
@@ -100,32 +107,32 @@ const Footer = () => {
             <h3 className="text-white font-semibold mb-6">Resources</h3>
             <ul className="space-y-4">
               <li>
-                <a
-                  href="/"
+                <Link
+                  to={routes.ABOUT_US}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Career Blog
-                </a>
+                  About FirstImpression
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to={routes.FEATURES}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Interview Prep
-                </a>
+                  JD Keyword Optimization
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to={routes.TEMPLATES}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Resume Examples
-                </a>
+                  Resume Layouts
+                </Link>
               </li>
               <li>
-                <a
-                  href="/"
+                <Link
+                  to={routes.SIGNUP}
                   className="text-gray-400 hover:text-[var(--theme-red)] transition-colors text-sm">
-                  Help Center
-                </a>
+                  Create Free Account
+                </Link>
               </li>
             </ul>
           </div>
@@ -159,20 +166,20 @@ const Footer = () => {
             <Heart className="w-4 h-4 text-red-500 mx-1" /> by Sarthak Darade.
           </p>
           <div className="flex items-center gap-6">
-            <a
-              href="/"
+            <Link
+              to={routes.ABOUT_US}
               className="text-gray-400 hover:text-gray-100 text-sm transition-colors">
-              Privacy Policy
-            </a>
-            <a
-              href="/"
+              About FirstImpression
+            </Link>
+            <Link
+              to={routes.FEATURES}
               className="text-gray-400 hover:text-gray-100 text-sm transition-colors">
-              Terms of Service
-            </a>
+              Features
+            </Link>
             <a
-              href="/"
+              href={`mailto:${constants.EMAIL}`}
               className="text-gray-400 hover:text-gray-100 text-sm transition-colors">
-              Cookie Policy
+              Contact Support
             </a>
           </div>
         </div>

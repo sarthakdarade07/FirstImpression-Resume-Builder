@@ -41,6 +41,7 @@ const Navbar = ({ isSplashFinished = true }) => {
           {/* Left Logo Area */}
           <Link
             to={routes.HOME}
+            aria-label="FirstImpression Home"
             className={`flex items-center gap-2 transition-opacity duration-500 cursor-pointer ${
               isSplashFinished ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
@@ -57,6 +58,12 @@ const Navbar = ({ isSplashFinished = true }) => {
           </Link>
           {/* Middle Links */}
           <div className="hidden md:flex items-center gap-10 font-medium text-[15px] text-[var(--text-secondary)]">
+            <HashLink
+              smooth
+              to={routes.HOME}
+              className="hover:text-[var(--theme-red-hover)] transition-colors">
+              Home
+            </HashLink>
             <HashLink
               smooth
               to={routes.TEMPLATES}

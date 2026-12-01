@@ -5,6 +5,7 @@ import DashboardLayout from '../components/dashboard/DashboardLayout';
 import SidebarPageLayout from '../components/dashboard/SidebarPageLayout';
 import DeleteConfirmModal from '../components/modals/DeleteConfirmModal';
 import { useProfileLogic } from '../components/profile/hooks/useProfileLogic';
+import Seo from '../components/seo/Seo';
 
 import ProfileBasicInfo from '../components/profile/ProfileBasicInfo';
 import ProfileExperience from '../components/profile/ProfileExperience';
@@ -42,23 +43,29 @@ const ProfilePage = () => {
 
   if (loading) {
     return (
-      <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <Loader2 className="w-10 h-10 text-[var(--theme-red)] animate-spin" />
-        </div>
-      </DashboardLayout>
+      <>
+        <Seo routeKey="/profile" />
+        <DashboardLayout>
+          <div className="flex items-center justify-center min-h-[60vh]">
+            <Loader2 className="w-10 h-10 text-[var(--theme-red)] animate-spin" />
+          </div>
+        </DashboardLayout>
+      </>
     );
   }
 
   if (error) {
     return (
-      <DashboardLayout>
-        <div className="max-w-4xl mx-auto py-12 text-center">
-          <div className="bg-red-50 text-red-600 p-4 rounded-xl inline-block font-semibold border border-red-100 shadow-sm">
-            Error loading profile: {error}
+      <>
+        <Seo routeKey="/profile" />
+        <DashboardLayout>
+          <div className="max-w-4xl mx-auto py-12 text-center">
+            <div className="bg-red-50 text-red-600 p-4 rounded-xl inline-block font-semibold border border-red-100 shadow-sm">
+              Error loading profile: {error}
+            </div>
           </div>
-        </div>
-      </DashboardLayout>
+        </DashboardLayout>
+      </>
     );
   }
 
@@ -79,6 +86,7 @@ const ProfilePage = () => {
 
   return (
     <>
+      <Seo routeKey="/profile" />
       <SidebarPageLayout
         title="Profile Overview"
         subtitle="Manage your personal information and resume details."

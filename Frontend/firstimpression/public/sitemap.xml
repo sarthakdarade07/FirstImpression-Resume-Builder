@@ -21,11 +21,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.firstimpression.live/pricing</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.firstimpression.live/about-us</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

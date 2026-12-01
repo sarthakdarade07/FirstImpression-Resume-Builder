@@ -2,12 +2,13 @@ import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Seo from "../components/seo/Seo";
 import {
   AboutHero,
   AboutStorySection,
   AboutValuesSection,
   AboutStatsSection,
-  AboutCtaSection
+  AboutCtaSection,
 } from "../components/about";
 
 export default function AboutUsPage() {
@@ -17,11 +18,8 @@ export default function AboutUsPage() {
 
   return (
     <>
-      <title>First Impression | AI Resume Builder | About US</title>
-      <meta
-        name="description"
-        content="Discover FirstImpression, an AI-powered resume platform helping job seekers build professional, ATS-friendly resumes, tailor them to job descriptions, and improve their chances of standing out."
-      />
+      <Seo routeKey="/about-us" />
+
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

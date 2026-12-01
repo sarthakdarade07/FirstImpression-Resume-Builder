@@ -29,7 +29,7 @@ export default function CentralLoader({
         <div className="absolute flex items-center justify-center">
           <img
             src={logo}
-            alt="First Impression"
+            alt="FirstImpression"
             className={`${dimensions.logo} object-contain  animate-pulse`}
           />
         </div>

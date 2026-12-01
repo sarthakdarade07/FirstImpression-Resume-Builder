@@ -1,12 +1,14 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import notFoundImage from "../assets/images/page_404.png";
+import Seo from "../components/seo/Seo";
 
 const Page404 = () => {
   const navigate = useNavigate();
 
   return (
     <div className="min-h-screen w-full bg-white flex  justify-center px-5 ">
+      <Seo routeKey="404" />
       <div className="w-full max-w-5xl flex flex-col items-center text-center">
         {/* 404 Illustration */}
         <img

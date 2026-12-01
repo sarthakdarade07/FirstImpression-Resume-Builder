@@ -10,6 +10,7 @@ import SuccessToast from "../components/notifications/SuccessToast";
 import { routes } from "../routes/routes";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import Seo from "../components/seo/Seo";
 
 const AuthPage = () => {
   const location = useLocation();
@@ -51,6 +52,7 @@ const AuthPage = () => {
   return (
     // We make this relative and hidden overflow so the animations don't cause scrollbars
     <>
+      <Seo routeKey={location.pathname} />
       <Navbar />
       <div className="relative min-h-screen bg-gray-100 overflow-hidden">
         {showToast && (

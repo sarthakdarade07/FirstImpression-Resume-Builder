@@ -43,6 +43,8 @@ import {
 import ResumeAssistantDrawer from '../components/resume/ResumeAssistantDrawer';
 import ConfirmModal from '../components/modals/ConfirmModal';
 import { hasResumeUnsavedChanges } from '../utils/resumeSchema';
+import Seo from '../components/seo/Seo';
+import { NOINDEX_ROBOTS } from '../seo/seoConfig';
 
 export default function ResumeStudioPage() {
   const navigate = useNavigate();
@@ -465,6 +467,11 @@ export default function ResumeStudioPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans selection:bg-theme-red-start/20 selection:text-theme-red">
+      <Seo
+        routeKey="/resume"
+        robots={resumeId ? NOINDEX_ROBOTS : undefined}
+        canonical={resumeId ? null : undefined}
+      />
       {/* Top Navigation & Controls Toolbar */}
       <header className="bg-white/90 backdrop-blur-xl border-b border-gray-200/80 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">

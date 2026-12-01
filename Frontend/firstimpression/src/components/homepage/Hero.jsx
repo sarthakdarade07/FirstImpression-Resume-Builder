@@ -45,7 +45,7 @@ export default function Hero({ isSplashFinished = true }) {
             </h1>
             
             <p className="text-lg sm:text-xl text-gray-500 mb-10 max-w-2xl leading-relaxed">
-              Your career journey starts here. Build professional, beautifully designed, and recruiter-approved resumes in just minutes. Stand out from the crowd and land your dream job.
+              Your career journey starts here. Build professional, ATS-friendly, and recruiter-approved resumes in minutes with FirstImpression, tailor them to job descriptions, and land your dream job.
             </p>
             
             <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
