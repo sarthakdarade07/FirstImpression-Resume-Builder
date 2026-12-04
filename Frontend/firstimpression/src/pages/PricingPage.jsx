@@ -7,7 +7,6 @@ import {
   Sparkles,
   ArrowRight,
   HelpCircle,
-  Info,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -193,13 +192,6 @@ export default function PricingPage() {
                       </div>
                     ))}
                   </div>
-                </div>
-
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-5 flex items-start gap-3 text-sm text-amber-900">
-                  <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-                  <p className="leading-relaxed">
-                    Paid subscription tiers are not currently offered. Account billing and upgrade management tabs remain under development, and all existing tools run on the Free Basic Plan subject to the 24-hour AI limits above.
-                  </p>
                 </div>
               </div>
             </div>

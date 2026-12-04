@@ -10,7 +10,6 @@ const NAV_LINKS = [
   { label: "Home", to: routes.HOME },
   { label: "Templates", to: routes.TEMPLATES },
   { label: "Features", to: routes.FEATURES },
-  { label: "Resume", to: routes.RESUME },
   { label: "Pricing", to: routes.PRICING },
   { label: "About us", to: routes.ABOUT_US },
 ];
