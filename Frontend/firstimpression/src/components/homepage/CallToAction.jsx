@@ -37,19 +37,19 @@ const CallToAction = () => {
               Start on the Free Basic Plan today. Choose an ATS-friendly template, analyze job descriptions with AI, save separate versions for each role, and export clean PDFs.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full sm:w-auto">
               <Link
                 to={routes.RESUME}
-                className="group w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] text-white rounded-full font-semibold text-lg hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all duration-300 transform hover:-translate-y-1 flex items-center justify-center gap-2"
+                className="group w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] text-white rounded-full font-semibold text-base whitespace-nowrap shrink-0 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
-                <span>Create Your Professional Resume</span>
-                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                <span>Create Resume Online</span>
+                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform shrink-0" />
               </Link>
               <Link
                 to={routes.PRICING}
-                className="w-full sm:w-auto px-7 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full font-semibold text-base transition-colors"
+                className="w-full sm:w-auto px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full font-semibold text-base whitespace-nowrap shrink-0 transition-colors text-center"
               >
-                See Free Plan &amp; AI Limits
+                View Pricing
               </Link>
             </div>
           </div>

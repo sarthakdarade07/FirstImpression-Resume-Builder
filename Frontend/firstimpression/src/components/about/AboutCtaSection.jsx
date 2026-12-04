@@ -23,22 +23,22 @@ export default function AboutCtaSection() {
         <div className="mt-8 flex flex-wrap justify-center items-center gap-4">
           <Link
             to={routes.RESUME}
-            className="px-8 py-4 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base shadow-xl hover:shadow-red-500/25 transition-all flex items-center gap-2"
+            className="px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 shadow-xl hover:shadow-red-500/25 transition-all flex items-center gap-2"
           >
             <span>Create Resume Online</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
           <Link
             to={routes.FEATURES}
-            className="px-7 py-4 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base transition-colors shadow-xs"
+            className="px-7 py-3.5 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 transition-colors shadow-xs"
           >
-            Explore AI Resume Features
+            Explore Features
           </Link>
           <Link
             to={routes.HOME}
-            className="px-7 py-4 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base transition-colors shadow-xs"
+            className="px-7 py-3.5 bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 transition-colors shadow-xs"
           >
-            AI Resume Builder Home
+            Back to Home
           </Link>
         </div>
       </div>

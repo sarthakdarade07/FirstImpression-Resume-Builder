@@ -25,25 +25,25 @@ export default function FeaturesCta() {
           Use FirstImpression&apos;s AI Job Description Assistant, live Studio editor, and ATS-friendly layouts to prepare your next application cleanly.
         </p>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+        <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full sm:w-auto">
           <Link
             to={routes.RESUME}
-            className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base shadow-lg hover:shadow-red-500/30 transition-transform hover:scale-102 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 shadow-lg hover:shadow-red-500/30 transition-transform hover:scale-102 flex items-center justify-center gap-2"
           >
-            <span>Create Your Resume Online</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Create Resume Online</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
           <Link
             to={routes.TEMPLATES}
-            className="w-full sm:w-auto px-7 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full font-bold text-sm sm:text-base backdrop-blur-md transition-colors"
+            className="w-full sm:w-auto px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 backdrop-blur-md transition-colors text-center"
           >
-            Browse Resume Templates
+            Browse Templates
           </Link>
           <Link
             to={routes.PRICING}
-            className="w-full sm:w-auto px-7 py-4 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full font-bold text-sm sm:text-base backdrop-blur-md transition-colors"
+            className="w-full sm:w-auto px-7 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 backdrop-blur-md transition-colors text-center"
           >
-            See Plan &amp; AI Limits
+            View Pricing
           </Link>
         </div>
 

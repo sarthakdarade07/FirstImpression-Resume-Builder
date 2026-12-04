@@ -97,16 +97,16 @@ export default function PricingPage() {
               <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <Link
                   to={routes.RESUME}
-                  className="px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] text-white rounded-full font-bold text-sm sm:text-base shadow-md hover:opacity-95 transition flex items-center gap-2"
+                  className="px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] text-white rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 shadow-md hover:opacity-95 transition flex items-center gap-2"
                 >
-                  <span>Create your resume online</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Create Resume Online</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </Link>
                 <Link
                   to={routes.FEATURES}
-                  className="px-7 py-3.5 bg-white text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base hover:bg-gray-50 transition"
+                  className="px-7 py-3.5 bg-white text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 hover:bg-gray-50 transition"
                 >
-                  Explore AI resume features
+                  Explore Features
                 </Link>
               </div>
             </div>

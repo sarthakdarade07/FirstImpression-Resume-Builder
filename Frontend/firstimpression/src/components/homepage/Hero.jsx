@@ -47,20 +47,20 @@ export default function Hero({ isSplashFinished = true }) {
               Create tailored resumes, analyze job descriptions, identify skill gaps and improve your resume with AI. Maintain separate versions for different roles and export clean PDFs online.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-4 w-full sm:w-auto">
               <Link
                 to={routes.RESUME}
-                className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] text-white rounded-full font-semibold text-lg hover:shadow-lg hover:shadow-red-500/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] text-white rounded-full font-semibold text-base whitespace-nowrap shrink-0 hover:shadow-lg hover:shadow-red-500/30 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
-                <span>Build Resume Online</span>
-                <ArrowRight size={20} />
+                <span>Build My Resume</span>
+                <ArrowRight size={18} className="shrink-0" />
               </Link>
               <Link
                 to={routes.TEMPLATES}
-                className="w-full sm:w-auto px-8 py-4 bg-white text-gray-900 border border-gray-200 rounded-full font-semibold text-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="w-full sm:w-auto px-7 py-3.5 bg-white text-gray-900 border border-gray-200 rounded-full font-semibold text-base whitespace-nowrap shrink-0 hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm"
               >
-                <FileText size={20} className="text-gray-500" />
-                <span>Explore Resume Templates</span>
+                <FileText size={18} className="text-gray-500 shrink-0" />
+                <span>View Templates</span>
               </Link>
             </div>
 

@@ -60,14 +60,14 @@ export default function AboutHero() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-9 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+          className="mt-9 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full sm:w-auto"
         >
           <Link
             to={routes.RESUME}
-            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base shadow-lg hover:shadow-red-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 shadow-lg hover:shadow-red-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
           >
             <span>Open Resume Studio</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
           <button
             type="button"
@@ -75,9 +75,9 @@ export default function AboutHero() {
               const el = document.getElementById("our-story");
               if (el) el.scrollIntoView({ behavior: "smooth" });
             }}
-            className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Terminal className="w-4 h-4 text-[var(--theme-red)]" />
+            <Terminal className="w-4 h-4 text-[var(--theme-red)] shrink-0" />
             <span>Why We Built It</span>
           </button>
         </motion.div>

@@ -58,22 +58,22 @@ export default function FeaturesHero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-8 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+          className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full sm:w-auto"
         >
           <Link
             to={routes.RESUME}
-            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base shadow-lg hover:shadow-red-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] hover:opacity-95 text-white rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 shadow-lg hover:shadow-red-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
           >
-            <span>Create your professional resume online</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Create Resume Online</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Link>
           <button
             type="button"
             onClick={scrollToVideo}
-            className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3.5 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 rounded-full font-bold text-sm sm:text-base whitespace-nowrap shrink-0 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Play className="w-4 h-4 text-[var(--theme-red)] fill-current" />
-            <span>Watch Studio Walkthrough</span>
+            <Play className="w-4 h-4 text-[var(--theme-red)] fill-current shrink-0" />
+            <span>Watch Demo</span>
           </button>
         </motion.div>
 
