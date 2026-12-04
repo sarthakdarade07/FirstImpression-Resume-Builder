@@ -68,7 +68,7 @@ const AdvertisementVideo = () => {
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl font-extrabold text-gray-900"
           >
-            See First Impression in Action
+            See FirstImpression in Action
           </motion.h2>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
@@ -95,15 +95,14 @@ const AdvertisementVideo = () => {
 
           <video
             ref={videoRef}
-            className="w-full h-full object-cover"
-            autoPlay
+            className="w-full h-full object-cover bg-slate-900"
             loop
             muted={isMuted}
             playsInline
+            preload="metadata"
+            aria-label="FirstImpression resume customization video walkthrough"
           >
-            {/* Fallback to external video if HeroVideo isn't ideal for 16:9, but attempting local first */}
-            <source src={HeroVideo} type="video/mp4" />
-            <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4" />
+            <source src={HeroVideo} type="video/webm" />
           </video>
 
           {/* Audio Toggle Button */}

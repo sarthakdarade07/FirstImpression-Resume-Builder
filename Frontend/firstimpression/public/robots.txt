@@ -27,6 +27,7 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /api/
 Disallow: /dashboard
 Disallow: /profile
 Disallow: /account

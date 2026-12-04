@@ -99,10 +99,10 @@ export default function FeaturesVideoSection() {
             <video
               ref={videoRef}
               src={processVideo}
-              autoPlay
               loop
               muted={isMuted}
               playsInline
+              preload="metadata"
               className="w-full h-full object-cover"
             />
 

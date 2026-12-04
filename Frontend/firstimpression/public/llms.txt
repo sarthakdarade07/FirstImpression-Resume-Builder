@@ -1,23 +1,22 @@
-# FirstImpression — AI Resume Builder & ATS Score Checker
+# FirstImpression — AI Resume Builder
 
-> FirstImpression is an AI-powered resume builder designed to help job seekers create ATS-friendly resumes, tailor resumes to job descriptions, identify skill gaps, extract relevant keywords, customize professional templates, and download resumes as PDFs for free.
+> FirstImpression is an AI-powered resume building platform that helps job seekers create ATS-friendly resumes, analyze job descriptions, identify skill gaps, extract relevant keywords, manage tailored resume versions, and export PDFs.
 
 ## Core Capabilities
-- **ATS-Friendly Resume Builder**: Create, edit, and switch clean single-column and sidebar resume templates at zero cost.
-- **AI Job Description Tailoring & Keyword Extraction**: Paste or upload a job description to extract required competencies, identify skill gaps, and tailor summary, skills, and bullet points.
-- **One-Click Master Profile Sync**: Store career details once in a master profile and populate resumes across templates instantly.
-- **Clean A4 PDF Export**: Export selectable-text A4 PDFs formatted for ATS readability.
+- **AI-Powered Resume Creation & Tailoring**: Build structured resumes, analyze job descriptions (text, PDF, DOCX, DOC, TXT), identify missing skills and keyword gaps, and tailor sections while keeping saved career history intact.
+- **ATS-Friendly Resume Templates**: Choose between structured single-column and two-column sidebar layouts formatted for clean readability and selectable-text PDF export.
+- **Separate Tailored Versions**: Maintain one master profile and save separate tailored resume versions for individual job applications.
+- **Free Basic Plan with Clear AI Limits**: Resume editing, templates, saved resumes, and PDF exports are included on the Free Basic Plan, with up to 2 AI job description tailorings and 5 AI resume update queries per 24 hours.
 
 ## Public Pages
-- Home: https://www.firstimpression.live/
+- AI Resume Builder Home: https://www.firstimpression.live/
 - ATS-Friendly Resume Templates: https://www.firstimpression.live/templates
 - AI Resume Builder Features: https://www.firstimpression.live/features
-- Online Resume Studio: https://www.firstimpression.live/resume
+- Create Resume Online (Studio): https://www.firstimpression.live/resume
+- Pricing & Usage Limits: https://www.firstimpression.live/pricing
 - About FirstImpression: https://www.firstimpression.live/about-us
 
 ## Brand & Contact Information
 - Brand Name: FirstImpression
 - Preferred Domain: https://www.firstimpression.live/
-- Creator / Maintainer: Sarthak Darade
-- Support & Contact Email: firstimpression7070@gmail.com
-- LinkedIn: https://www.linkedin.com/in/sarthak-darade-710274341/
+- Contact Email: firstimpression7070@gmail.com

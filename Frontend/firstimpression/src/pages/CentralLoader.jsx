@@ -1,5 +1,5 @@
 import React from "react";
-import logo from "../assets/promotional/Firstimpression_icon_logo_copy.webp";
+import logo from "../assets/promotional/Firstimpression_icon_logo.webp";
 
 export default function CentralLoader({
   message = "Loading...",
@@ -30,6 +30,8 @@ export default function CentralLoader({
           <img
             src={logo}
             alt="FirstImpression"
+            width={48}
+            height={59}
             className={`${dimensions.logo} object-contain  animate-pulse`}
           />
         </div>

@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import Navbar from "../components/Navbar";
 import Hero from "../components/homepage/Hero";
 import SplashScreen from "../components/homepage/SplashScreen";
+import HomeWorkflowSection from "../components/homepage/HomeWorkflowSection";
 import Template from "../components/homepage/Template";
 import AdvertisementVideo from "../components/homepage/AdvertisementVideo";
+import HomeFaqSection from "../components/homepage/HomeFaqSection";
 import CallToAction from "../components/homepage/CallToAction";
 import Footer from "../components/Footer";
 import Seo from "../components/seo/Seo";
@@ -19,10 +21,14 @@ export default function HomePage() {
 
       <SplashScreen onComplete={() => setIsSplashFinished(true)} />
       <Navbar isSplashFinished={isSplashFinished} />
-      <Hero isSplashFinished={isSplashFinished} />
-      <Template />
-      <AdvertisementVideo />
-      <CallToAction />
+      <main>
+        <Hero isSplashFinished={isSplashFinished} />
+        <HomeWorkflowSection />
+        <Template />
+        <AdvertisementVideo />
+        <HomeFaqSection />
+        <CallToAction />
+      </main>
       <Footer />
     </>
   );

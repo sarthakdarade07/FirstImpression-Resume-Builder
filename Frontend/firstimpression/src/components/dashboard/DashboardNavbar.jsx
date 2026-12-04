@@ -3,7 +3,7 @@ import { Bell, Search, ArrowLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
 import UserMenu from './UserMenu';
-import logo from "../../assets/promotional/Firstimpression_icon_logo_copy.png"; 
+import logo from "../../assets/promotional/Firstimpression_icon_logo.webp";
 import { useSelector } from 'react-redux';
 import { routes } from '../../routes/routes';
 
@@ -57,7 +57,9 @@ const DashboardNavbar = ({ activeTab = 'My Resumes', setActiveTab }) => {
               <img 
                  src = {logo}
                 alt="FirstImpression Logo" 
-                className="h-8 sm:h-10 object-contain drop-shadow-sm mr-3" 
+                width={32}
+                height={40}
+                className="h-8 sm:h-10 w-auto object-contain drop-shadow-sm mr-3" 
               />
               <div className="hidden sm:flex items-center font-bold tracking-tight text-[var(--text-primary)] text-xl sm:text-3xl">
                 <span className="text-[var(--theme-red-start)]">first</span>

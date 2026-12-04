@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, Eye, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchTemplates } from "../redux/thunks/templateThunks";
 import { createResumeThunk } from "../redux/thunks/resumeThunks";
@@ -124,7 +124,11 @@ const Templates = () => {
                 {template.thumbnailUrl ? (
                   <img
                     src={template.thumbnailUrl}
-                    alt={template.name}
+                    alt={`${template.name} ATS-friendly resume template preview`}
+                    width={400}
+                    height={560}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover object-top rounded-lg"
                   />
                 ) : (
@@ -137,17 +141,12 @@ const Templates = () => {
                 {/* Overlay */}
 
                 <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      navigate(
-                        `${routes.RESUME}?template=${template.slug}&preview=true`,
-                      )
-                    }
+                  <Link
+                    to={`${routes.RESUME}?template=${template.slug}&preview=true`}
                     className="px-4 py-2 bg-white text-gray-900 text-xs font-bold rounded-xl flex items-center gap-1.5">
                     <Eye className="w-4 h-4 text-theme-red" />
                     Preview
-                  </button>
+                  </Link>
 
                   <button
                     type="button"

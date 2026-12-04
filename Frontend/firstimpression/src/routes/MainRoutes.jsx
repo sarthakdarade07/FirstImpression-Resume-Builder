@@ -12,6 +12,7 @@ const AuthPage = lazy(() => import("../pages/AuthPage"));
 const ResumeStudioPage = lazy(() => import("../pages/ResumeStudioPage"));
 const FeaturesPage = lazy(() => import("../pages/FeaturesPage"));
 const AboutUsPage = lazy(() => import("../pages/AboutUsPage"));
+const PricingPage = lazy(() => import("../pages/PricingPage"));
 const Page404 = lazy(() => import("../pages/Page404"));
 const TemplatesPage = lazy(() => import("../pages/TemplatesPage"));
 
@@ -59,6 +60,8 @@ function MainRoutes() {
         />
 
         <Route path={routes.FEATURES} element={<FeaturesPage />} />
+
+        <Route path={routes.PRICING} element={<PricingPage />} />
 
         <Route path={routes.ABOUT_US} element={<AboutUsPage />} />
 

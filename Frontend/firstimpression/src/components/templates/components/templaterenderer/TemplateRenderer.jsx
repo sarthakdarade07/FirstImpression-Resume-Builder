@@ -22,10 +22,13 @@ export function TemplateRenderer({ template, resumeData = {}, className = '' }) 
     TemplateCssManager.applyTemplateCss(slug, cssText, true);
   }, [slug, cssText]);
 
-  // Reactive HTML compilation with resume data
+  // Reactive HTML compilation with resume data (normalize <h1> inside live preview so parent page keeps a single <h1>)
   const compiledHtml = useMemo(() => {
     if (!htmlCode) return '';
-    return HtmlTemplateEngine.compile(htmlCode, resumeData);
+    const compiled = HtmlTemplateEngine.compile(htmlCode, resumeData);
+    return compiled
+      .replace(/<h1(\b[^>]*)>/gi, '<div$1>')
+      .replace(/<\/h1>/gi, '</div>');
   }, [htmlCode, resumeData]);
 
   if (!template || !htmlCode) {

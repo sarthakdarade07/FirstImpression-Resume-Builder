@@ -1,11 +1,11 @@
 {
   "short_name": "FirstImpression",
-  "name": "FirstImpression – AI Resume Builder & ATS Score Checker",
-  "description": "Create professional, ATS-friendly resumes with FirstImpression. Build resumes, tailor them to job descriptions, check ATS scores, identify skill gaps, and download PDF resumes for free.",
+  "name": "FirstImpression – AI Resume Builder",
+  "description": "Create professional, ATS-friendly resumes, analyze job descriptions, identify skill gaps, tailor resumes with AI, and export PDFs.",
   "icons": [
     {
       "src": "/Firstimpression_icon_logo.png",
-      "sizes": "512x512",
+      "sizes": "346x474",
       "type": "image/png"
     }
   ],

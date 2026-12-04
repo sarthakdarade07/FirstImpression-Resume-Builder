@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FileText, LayoutTemplate, Briefcase, ChevronRight, CheckCircle2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Resume1 from '../../assets/images/reume/reume-1.webp';
 import Resume2 from '../../assets/images/reume/reume-2.webp';
 import Resume3 from '../../assets/images/reume/reume-3.webp';
@@ -9,7 +9,6 @@ import Resume4 from '../../assets/images/reume/reume-4.webp';
 import { routes } from '../../routes/routes';
 
 const Template = () => {
-  const navigate = useNavigate();
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -92,7 +91,7 @@ const Template = () => {
                   className="bg-white rounded-2xl shadow-xl overflow-hidden transform hover:-translate-y-2 transition-all duration-300 border border-gray-100"
                 >
                   <div className="h-40 bg-gray-50 border-b border-gray-100 overflow-hidden">
-                    <img src={Resume1} alt="Minimalist Resume" className="w-full h-full object-cover object-top" />
+                    <img src={Resume1} alt="Minimalist ATS-friendly resume template example" width={1131} height={1600} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
                   </div>
                   <div className="p-4 flex items-center justify-between">
                     <span className="font-semibold text-gray-800">Minimalist</span>
@@ -106,7 +105,7 @@ const Template = () => {
                   className="hidden sm:block bg-white rounded-2xl shadow-xl overflow-hidden transform hover:-translate-y-2 transition-all duration-300 border border-gray-100"
                 >
                   <div className="h-32 bg-gray-50 border-b border-gray-100 overflow-hidden">
-                    <img src={Resume3} alt="Creative Resume" className="w-full h-full object-cover object-top" />
+                    <img src={Resume3} alt="Creative modern resume template layout" width={404} height={524} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
                   </div>
                   <div className="p-4 flex items-center justify-between">
                     <span className="font-semibold text-gray-800">Creative</span>
@@ -123,7 +122,7 @@ const Template = () => {
                   className="bg-white rounded-2xl shadow-xl overflow-hidden transform hover:-translate-y-2 transition-all duration-300 border border-gray-100"
                 >
                   <div className="h-48 bg-gray-50 overflow-hidden">
-                    <img src={Resume2} alt="Professional Resume" className="w-full h-full object-cover object-top" />
+                    <img src={Resume2} alt="Professional corporate resume template preview" width={404} height={572} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
                   </div>
                   <div className="p-4 flex items-center justify-between">
                     <span className="font-semibold text-gray-800">Professional</span>
@@ -137,7 +136,7 @@ const Template = () => {
                   className="hidden sm:block bg-white rounded-2xl shadow-xl overflow-hidden transform hover:-translate-y-2 transition-all duration-300 border border-gray-100"
                 >
                   <div className="h-36 bg-gray-50 overflow-hidden">
-                    <img src={Resume4} alt="Executive Resume" className="w-full h-full object-cover object-top" />
+                    <img src={Resume4} alt="Executive sidebar resume template preview" width={404} height={572} loading="lazy" decoding="async" className="w-full h-full object-cover object-top" />
                   </div>
                   <div className="p-4 flex items-center justify-between">
                     <span className="font-semibold text-gray-800">Executive</span>
@@ -149,13 +148,13 @@ const Template = () => {
             </div>
 
             <motion.div variants={itemVariants} className=" flex justify-center w-full">
-              <button 
-                onClick={() => navigate(routes.TEMPLATES)}
+              <Link 
+                to={routes.TEMPLATES}
                 className="group inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-white transition-all duration-300 bg-gradient-to-r from-[var(--theme-red-start)] to-[var(--theme-red-end)] border border-transparent rounded-full hover:shadow-lg hover:shadow-red-500/30 transform focus:outline-none"
               >
-                Walk through more
+                Explore ATS-Friendly Resume Templates
                 <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-              </button>
+              </Link>
             </motion.div>
           </div>
         </motion.div>

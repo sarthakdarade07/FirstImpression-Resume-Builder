@@ -1,30 +1,32 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { ShieldCheck, Printer, FileText, CheckCircle2, TrendingUp, Layers } from "lucide-react";
+import { ShieldCheck, Printer, Layers, CheckCircle2, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { routes } from "../../routes/routes";
 
 export default function AtsOptimizationSection() {
   const cards = [
     {
       icon: ShieldCheck,
-      title: "Recruiter Software Compliant",
-      desc: "Every template is engineered to parse cleanly through Workday, Taleo, Greenhouse, and Lever without garbled tables or lost contact info.",
-      stat: "100%",
-      statLabel: "Parser Pass Rate"
+      title: "Structured for ATS Readability",
+      desc: "What it does & why it matters: Layouts keep personal details, headings, timelines, and skills clearly separated so Applicant Tracking Systems can extract your career data without jumbled columns.",
+      tag: "Clean Hierarchy",
+      tagLabel: "Single & Two-Column",
     },
     {
       icon: Printer,
-      title: "Pixel-Perfect PDF & Print",
-      desc: "Built-in dedicated print styling ensures that what you see on your screen is formatted without awkward page breaks or clipped borders.",
-      stat: "A4 / Letter",
-      statLabel: "Standard Formats"
+      title: "Resume PDF Export",
+      desc: "How it works: Export your live Studio preview as a crisp A4 PDF containing real selectable text rather than flattened images, ready to upload cleanly to job portals.",
+      tag: "A4 PDF",
+      tagLabel: "Selectable Text Output",
     },
     {
       icon: Layers,
-      title: "Multiple Targeted Versions",
-      desc: "Keep multiple tailored variants in your dashboard. Submit one resume for startup roles and another specialized for enterprise applications.",
-      stat: "Unlimited",
-      statLabel: "Saved Resumes"
-    }
+      title: "Separate Tailored Versions",
+      desc: "How to access it: Save multiple independent resume documents on your Dashboard. Tailor one version for backend roles and another for product engineering without altering your Master Profile.",
+      tag: "Role-Specific",
+      tagLabel: "Profile Untouched",
+    },
   ];
 
   return (
@@ -33,18 +35,18 @@ export default function AtsOptimizationSection() {
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Built For Results</span>
+            <span>Formatting &amp; PDF Export</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
-            Designed to beat the bot and{" "}
+            Built for clear ATS parsing and{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-              impress the recruiter
+              clean PDF delivery
             </span>
           </h2>
 
           <p className="text-base sm:text-lg text-gray-600">
-            More than 75% of resumes are discarded by ATS scanners before a human ever lays eyes on them. FirstImpression bridges the gap between machine readability and executive visual polish.
+            Formatting consistency and selectable text matter as much as phrasing. FirstImpression pairs structured layouts with independent tailored resume copies and one-click PDF export.
           </p>
         </div>
 
@@ -55,7 +57,7 @@ export default function AtsOptimizationSection() {
               initial={{ opacity: 0, y: 25 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: idx * 0.15 }}
+              transition={{ duration: 0.5, delay: idx * 0.12 }}
               className="bg-white rounded-3xl p-8 border border-gray-200 shadow-sm hover:shadow-xl hover:border-gray-300 transition-all duration-300 flex flex-col justify-between space-y-6"
             >
               <div className="space-y-4">
@@ -63,20 +65,36 @@ export default function AtsOptimizationSection() {
                   <c.icon className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">{c.title}</h3>
-                <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">{c.desc}</p>
+                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                  {c.desc}
+                </p>
               </div>
 
               <div className="pt-6 border-t border-gray-100 flex items-baseline justify-between">
                 <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-gray-900">{c.stat}</div>
-                  <div className="text-xs text-gray-400 font-semibold">{c.statLabel}</div>
+                  <div className="text-xl sm:text-2xl font-extrabold text-gray-900">
+                    {c.tag}
+                  </div>
+                  <div className="text-xs text-gray-500 font-semibold">
+                    {c.tagLabel}
+                  </div>
                 </div>
-                <div className="text-emerald-500 flex items-center gap-1 text-xs font-bold">
-                  <CheckCircle2 className="w-4 h-4" /> Verified
+                <div className="text-emerald-600 flex items-center gap-1 text-xs font-bold">
+                  <CheckCircle2 className="w-4 h-4" /> Included
                 </div>
               </div>
             </motion.div>
           ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <Link
+            to={routes.RESUME}
+            className="inline-flex items-center gap-2 text-sm font-bold text-[var(--theme-red)] hover:underline"
+          >
+            <span>Open the Online Resume Studio to preview and export PDF</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </div>
     </section>

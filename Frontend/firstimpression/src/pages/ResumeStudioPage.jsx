@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Download,
@@ -16,7 +16,8 @@ import {
   Save
 } from 'lucide-react';
 import { routes } from '../routes/routes';
-import logo from '../assets/promotional/Firstimpression_icon_logo_copy.png';
+import logo from '../assets/promotional/Firstimpression_icon_logo.webp';
+import Footer from '../components/Footer';
 import UserMenu from '../components/dashboard/UserMenu';
 import {
   TemplateRenderer,
@@ -58,6 +59,9 @@ export default function ResumeStudioPage() {
 
   // Preview Mode: active ONLY when not actively editing, no loaded resume, and preview mode is indicated
   const isPreviewMode = !isEditingMode && !resumeId && (previewParam === 'true' || editParam !== 'true');
+  const isPrivateOrEditSession = Boolean(
+    resumeId || editParam === 'true' || searchParams.get('autoUse') === 'true'
+  );
 
   const {
     activeSlug,
@@ -469,8 +473,8 @@ export default function ResumeStudioPage() {
     <div className="min-h-screen bg-gray-50 flex flex-col font-sans selection:bg-theme-red-start/20 selection:text-theme-red">
       <Seo
         routeKey="/resume"
-        robots={resumeId ? NOINDEX_ROBOTS : undefined}
-        canonical={resumeId ? null : undefined}
+        robots={isPrivateOrEditSession ? NOINDEX_ROBOTS : undefined}
+        canonical={isPrivateOrEditSession ? null : undefined}
       />
       {/* Top Navigation & Controls Toolbar */}
       <header className="bg-white/90 backdrop-blur-xl border-b border-gray-200/80 sticky top-0 z-30 shadow-sm">
@@ -491,7 +495,9 @@ export default function ResumeStudioPage() {
               <img
                 src={logo}
                 alt="FirstImpression"
-                className="h-8 sm:h-9 object-contain mr-2"
+                width={29}
+                height={36}
+                className="h-8 sm:h-9 w-auto object-contain mr-2"
               />
               <div className="hidden sm:flex items-center font-bold tracking-tight text-gray-900 text-xl sm:text-2xl">
                 <span className="text-theme-red-start">first</span>
@@ -729,7 +735,7 @@ export default function ResumeStudioPage() {
       )}
 
       {/* Main Studio Body */}
-      <div className="flex-1 flex overflow-hidden relative">
+      <div className={`flex-1 flex overflow-hidden relative ${!isPrivateOrEditSession ? "min-h-[75vh]" : ""}`}>
         {/* Left Side JD Assistant Drawer Slider */}
 
         
@@ -885,6 +891,111 @@ export default function ResumeStudioPage() {
           )}
         </main>
       </div>
+
+      {/* Public Online Resume Creation Guide & FAQs (rendered in public studio mode only) */}
+      {!isPrivateOrEditSession && (
+        <>
+          <section
+            aria-label="Online Resume Creation Guide"
+            className="bg-white border-t border-gray-200 py-16 px-4 sm:px-6"
+          >
+            <div className="max-w-5xl mx-auto space-y-12">
+              <div className="space-y-4 max-w-3xl">
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+                  Create Your Professional Resume Online
+                </h1>
+                <p className="text-base sm:text-lg text-gray-600 leading-relaxed">
+                  Use the interactive FirstImpression Resume Studio above to preview ATS-friendly layouts, organize your career history, tailor wording to a job description, and export a clean A4 PDF.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="rounded-2xl border border-gray-200 p-6 bg-gray-50/70 space-y-2.5">
+                  <h2 className="text-lg font-bold text-gray-900">
+                    1. Adding Personal Details, Summary &amp; Work Experience
+                  </h2>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Sign in or fill your master career profile to populate contact links, a targeted professional summary, job titles, company dates, and bullet-pointed work achievements without retyping across resumes.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-gray-200 p-6 bg-gray-50/70 space-y-2.5">
+                  <h2 className="text-lg font-bold text-gray-900">
+                    2. Adding Education, Technical Skills &amp; Projects
+                  </h2>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Include education levels, GPA or percentage scores, grouped technical skills, hands-on technical projects with repository or demo links, certifications, and languages.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-gray-200 p-6 bg-gray-50/70 space-y-2.5">
+                  <h2 className="text-lg font-bold text-gray-900">
+                    3. Customizing Content &amp; Choosing Resume Templates
+                  </h2>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Switch between layouts using the template selector in the toolbar, open the Resume Assistant to tailor specific sections to a job description, and review every update live before saving.{" "}
+                    <Link to={routes.TEMPLATES} className="text-[var(--theme-red)] font-semibold hover:underline">
+                      Explore ATS-friendly resume templates
+                    </Link>
+                    .
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-gray-200 p-6 bg-gray-50/70 space-y-2.5">
+                  <h2 className="text-lg font-bold text-gray-900">
+                    4. Downloading Your Resume as PDF
+                  </h2>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Export a crisp A4 PDF document with selectable text directly from the toolbar. Learn how keyword extraction and skill-gap analysis work on our{" "}
+                    <Link to={routes.FEATURES} className="text-[var(--theme-red)] font-semibold hover:underline">
+                      AI resume builder features
+                    </Link>{" "}
+                    page or inspect{" "}
+                    <Link to={routes.PRICING} className="text-[var(--theme-red)] font-semibold hover:underline">
+                      Free Basic Plan limits
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-gray-200 p-6 sm:p-8 bg-gray-50/50 space-y-4">
+                <h2 className="text-xl font-bold text-gray-900">
+                  Online Resume Creation FAQs
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+                  <div>
+                    <h3 className="font-bold text-gray-900 mb-1">
+                      Do I overwrite my other resumes when customizing?
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      No. Each saved resume is stored separately from your master profile and other job-specific versions.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 mb-1">
+                      Where can I learn more about FirstImpression tools?
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">
+                      Visit the{" "}
+                      <Link to={routes.HOME} className="text-[var(--theme-red)] font-semibold hover:underline">
+                        FirstImpression AI resume builder
+                      </Link>{" "}
+                      homepage or{" "}
+                      <Link to={routes.ABOUT_US} className="text-[var(--theme-red)] font-semibold hover:underline">
+                        about us
+                      </Link>{" "}
+                      overview.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <Footer />
+        </>
+      )}
+
       {/* Unsaved Changes Confirmation Modal */}
       <ConfirmModal
         isOpen={confirmModal.isOpen}

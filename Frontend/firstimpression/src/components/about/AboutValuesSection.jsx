@@ -13,8 +13,8 @@ export default function AboutValuesSection() {
     },
     {
       icon: ShieldCheck,
-      title: "Ruthless ATS Engineering",
-      desc: "Pretty templates that break ATS parsers are useless. We test our markup against standard industry screeners so your text is always 100% extractable.",
+      title: "Structured ATS Readability",
+      desc: "Pretty layouts that break text extraction create avoidable friction. Our single-column and two-column templates prioritize clean reading order and selectable-text PDF output.",
       color: "from-emerald-500 to-teal-500",
       border: "border-emerald-200/60"
     },
