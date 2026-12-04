@@ -30,18 +30,11 @@ const Navbar = ({ isSplashFinished = true }) => {
 
   return (
     <div className="h-24 w-full shrink-0">
-      <motion.nav
-        initial={false}
-        animate={
-          isSplashFinished ? { y: 0, opacity: 1 } : { y: 12, opacity: 0.99 }
-        }
-        transition={{
-          duration: 0.4,
-          delay: isSplashFinished ? 0.1 : 0,
-          ease: "easeOut",
-        }}
+      <nav
         className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-300 ${
-          isScrolled || mobileMenuOpen
+          !isSplashFinished ? "pointer-events-none" : ""
+        } ${
+          isSplashFinished && (isScrolled || mobileMenuOpen)
             ? "bg-[var(--bg-surface)]/95 backdrop-blur-md shadow-sm border-b border-[var(--border-subtle)]"
             : "bg-transparent"
         }`}
@@ -51,24 +44,44 @@ const Navbar = ({ isSplashFinished = true }) => {
           <Link
             to={routes.HOME}
             aria-label="FirstImpression AI Resume Builder Home"
-            className="flex items-center gap-2 transition-opacity duration-300 cursor-pointer shrink-0"
+            className="flex items-center gap-2 cursor-pointer shrink-0"
           >
-            <img
+            <motion.img
               src={logo}
               alt="FirstImpression"
               width={29}
               height={36}
               decoding="async"
+              initial={false}
+              animate={{
+                opacity: isSplashFinished ? 1 : 0,
+                scale: isSplashFinished ? 1 : 0.85,
+              }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
               className="h-8 sm:h-9 w-auto object-contain"
             />
-            <div className="flex items-center font-bold tracking-tight text-[var(--text-primary)] text-xl sm:text-2xl">
+            {/* Exact wordmark target measured by SplashScreen for 1:1 docking */}
+            <div
+              data-nav-wordmark="true"
+              className={`flex items-center font-bold tracking-tight text-[var(--text-primary)] text-xl sm:text-2xl ${
+                isSplashFinished ? "opacity-100" : "opacity-0"
+              }`}
+            >
               <span className="text-[var(--theme-red-start)]">first</span>
               <span className="ml-0.5">impression</span>
             </div>
           </Link>
 
           {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-7 font-medium text-[15px] text-[var(--text-secondary)]">
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: isSplashFinished ? 1 : 0,
+              y: isSplashFinished ? 0 : -6,
+            }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="hidden lg:flex items-center gap-7 font-medium text-[15px] text-[var(--text-secondary)]"
+          >
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.to}
@@ -78,10 +91,18 @@ const Navbar = ({ isSplashFinished = true }) => {
                 {item.label}
               </Link>
             ))}
-          </div>
+          </motion.div>
 
           {/* Right Auth / CTA Controls */}
-          <div className="flex items-center gap-3 shrink-0">
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: isSplashFinished ? 1 : 0,
+              y: isSplashFinished ? 0 : -6,
+            }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="flex items-center gap-3 shrink-0"
+          >
             {!user && (
               <div className="flex items-center gap-4">
                 <Link
@@ -124,11 +145,11 @@ const Navbar = ({ isSplashFinished = true }) => {
             >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-          </div>
+          </motion.div>
         </div>
 
         {/* Responsive Mobile / Tablet Navigation Drawer */}
-        {mobileMenuOpen && (
+        {isSplashFinished && mobileMenuOpen && (
           <div className="lg:hidden border-t border-gray-100 bg-white px-6 py-4 shadow-md">
             <div className="flex flex-col gap-3">
               {NAV_LINKS.map((item) => (
@@ -153,7 +174,7 @@ const Navbar = ({ isSplashFinished = true }) => {
             </div>
           </div>
         )}
-      </motion.nav>
+      </nav>
     </div>
   );
 };

@@ -1,90 +1,129 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
 const SplashScreen = ({ onComplete }) => {
   const [stage, setStage] = useState(() => {
     return sessionStorage.getItem("hasSeenSplash") ? "finished" : "entering";
   });
+  const [initialScale] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth >= 640 ? 2.5 : 1.85
+  );
+  const [dockDelta, setDockDelta] = useState({ x: 0, y: 0 });
+  const originRef = useRef(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     if (stage === "entering") {
-      const sequence = async () => {
-        // Keep initial intro snappy so main hero content paints promptly
-        await new Promise((resolve) => setTimeout(resolve, 850));
+      const dockTimer = setTimeout(() => {
+        const navEl = document.querySelector('[data-nav-wordmark="true"]');
+        const originEl = originRef.current;
+
+        if (navEl && originEl) {
+          const navRect = navEl.getBoundingClientRect();
+          const originRect = originEl.getBoundingClientRect();
+          setDockDelta({
+            x:
+              navRect.left +
+              navRect.width / 2 -
+              (originRect.left + originRect.width / 2),
+            y:
+              navRect.top +
+              navRect.height / 2 -
+              (originRect.top + originRect.height / 2),
+          });
+        }
+
+        setStage("docking");
+      }, 1050);
+      return () => clearTimeout(dockTimer);
+    }
+
+    if (stage === "docking") {
+      const finishTimer = setTimeout(() => {
         setStage("finished");
         sessionStorage.setItem("hasSeenSplash", "true");
-        if (onComplete) onComplete();
-      };
-      sequence();
-    } else {
-      if (onComplete) onComplete();
+        if (onCompleteRef.current) onCompleteRef.current();
+      }, 1200);
+      return () => clearTimeout(finishTimer);
     }
-  }, [stage, onComplete]);
+
+    if (stage === "finished" && onCompleteRef.current) {
+      onCompleteRef.current();
+    }
+    return undefined;
+  }, [stage]);
+
+  if (stage === "finished") {
+    return null;
+  }
 
   const firstText = "first";
   const impressionText = "impression";
-
-  // If finished, we just want it to be a tiny logo in the top left
-  const isFinished = stage === "finished";
+  const isDocking = stage === "docking";
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100]"
+      aria-hidden="true"
+      className={`fixed inset-0 z-[100] flex items-center justify-center ${
+        isDocking ? "pointer-events-none" : "pointer-events-auto"
+      }`}
       initial={false}
       animate={{
-        backgroundColor: isFinished
+        backgroundColor: isDocking
           ? "rgba(255, 255, 255, 0)"
           : "rgba(255, 255, 255, 1)",
-        opacity: isFinished ? 0 : 1,
       }}
-      style={{
-        pointerEvents: isFinished ? "none" : "auto",
+      transition={{
+        duration: 0.85,
+        delay: isDocking ? 0.1 : 0,
+        ease: "easeOut",
       }}
-      transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}>
-      <div
-        className={`w-full h-full flex transition-all duration-500 ${
-          isFinished
-            ? "items-start justify-start p-6 sm:p-8"
-            : "items-center justify-center"
-        }`}>
+    >
+      {/* Untransformed reference box matching exact Navbar wordmark typography */}
+      <div ref={originRef} className="inline-flex items-center justify-center">
         <motion.div
-          layout
-          className={`flex items-center font-bold tracking-tight text-gray-900 ${
-            isFinished
-              ? "text-xl sm:text-3xl"
-              : "text-4xl sm:text-6xl md:text-7xl"
-          }`}
-          transition={{ duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}>
-          {/* "first" coming from left letter by letter */}
+          initial={{ x: 0, y: 0, scale: initialScale }}
+          animate={
+            isDocking
+              ? { x: dockDelta.x, y: dockDelta.y, scale: 1 }
+              : { x: 0, y: 0, scale: initialScale }
+          }
+          transition={{
+            duration: 1.15,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          style={{ transformOrigin: "center center" }}
+          className="flex items-center font-bold tracking-tight text-[var(--text-primary)] text-xl sm:text-2xl will-change-transform select-none"
+        >
           <motion.div
-            layout
             className="flex text-[var(--theme-red-start)]"
-            initial={isFinished ? false : { opacity: 0 }}
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ staggerChildren: 0.06 }}>
+            transition={{ staggerChildren: 0.08 }}
+          >
             {firstText.split("").map((char, index) => (
               <motion.span
-                layout
                 key={index}
-                initial={isFinished ? false : { opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}>
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+              >
                 {char}
               </motion.span>
             ))}
           </motion.div>
 
-          {/* "impression" coming from right */}
-          
           <motion.div
-            layout
-            initial={isFinished ? false : { opacity: 0, x: 100 }}
+            initial={{ opacity: 0, x: 28 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{
-              duration: 0.4,
-              delay: isFinished ? 0 : 0.3,
+              duration: 0.45,
+              delay: 0.32,
               ease: "easeOut",
             }}
-            className="ml-1">
+            className="ml-0.5"
+          >
             {impressionText}
           </motion.div>
         </motion.div>
