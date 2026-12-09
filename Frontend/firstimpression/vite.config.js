@@ -24,13 +24,9 @@ function seoPrerenderPlugin() {
       if (!fs.existsSync(indexPath)) return;
 
       const baseHtml = fs.readFileSync(indexPath, 'utf8');
-      const bingVerification =
-        process.env.VITE_BING_SITE_VERIFICATION?.trim() || '';
 
       for (const route of STATIC_PRERENDER_ROUTES) {
-        const html = injectRouteSeoIntoHtml(baseHtml, route, {
-          bingVerification,
-        });
+        const html = injectRouteSeoIntoHtml(baseHtml, route);
         const outFile =
           route === '/'
             ? indexPath
