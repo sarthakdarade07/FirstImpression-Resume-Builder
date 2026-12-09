@@ -105,6 +105,7 @@ export default function Hero({ isSplashFinished = true }) {
                 muted
                 playsInline
                 preload="metadata"
+                poster="/hero-poster.webp"
                 aria-label="FirstImpression AI resume builder live editing preview"
                 className="relative z-10 w-full aspect-[3/4] sm:aspect-[9/16] lg:aspect-[9/16] rounded-[2rem] shadow-2xl border border-white/50 object-cover bg-slate-900"
               >

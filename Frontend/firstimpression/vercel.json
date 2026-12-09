@@ -1,8 +1,34 @@
 {
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "has": [
+        {
+          "type": "host",
+          "value": "firstimpression.live"
+        }
+      ],
+      "destination": "https://www.firstimpression.live/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/Firstimpression_icon_logo.png",
+      "destination": "/icon-512x512.png",
+      "statusCode": 301
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(dashboard|profile|account|auth|sign-in|sign-up|forgot-password|otp|change-password|404)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

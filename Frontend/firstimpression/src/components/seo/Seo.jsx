@@ -1,7 +1,11 @@
 import { useLayoutEffect } from "react";
 import {
   DEFAULT_IMAGE_ALT,
+  DEFAULT_OG_IMAGE,
   INDEX_ROBOTS,
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_TYPE,
+  OG_IMAGE_WIDTH,
   getSeoForRoute,
   serializeJsonLd,
 } from "../../seo/seoConfig";
@@ -81,28 +85,30 @@ export default function Seo({
   routeKey = "/",
   title,
   description,
-  keywords,
   canonical,
   robots,
   ogTitle,
   ogDescription,
   ogUrl,
+  ogImage,
   ogImageAlt,
   structuredData,
 }) {
   const overrides = {};
   if (title !== undefined) overrides.title = title;
   if (description !== undefined) overrides.description = description;
-  if (keywords !== undefined) overrides.keywords = keywords;
   if (canonical !== undefined) overrides.canonical = canonical;
   if (robots !== undefined) overrides.robots = robots;
   if (ogTitle !== undefined) overrides.ogTitle = ogTitle;
   if (ogDescription !== undefined) overrides.ogDescription = ogDescription;
   if (ogUrl !== undefined) overrides.ogUrl = ogUrl;
+  if (ogImage !== undefined) overrides.ogImage = ogImage;
   if (ogImageAlt !== undefined) overrides.ogImageAlt = ogImageAlt;
   if (structuredData !== undefined) overrides.structuredData = structuredData;
 
   const seo = getSeoForRoute(routeKey, overrides);
+  const resolvedDescription = seo.ogDescription || seo.description;
+  const resolvedImage = seo.ogImage || DEFAULT_OG_IMAGE;
 
   useLayoutEffect(() => {
     if (typeof document === "undefined") return;
@@ -115,56 +121,43 @@ export default function Seo({
       titles[i].remove();
     }
 
-    upsertMeta("name", "description", seo.description);
-    upsertMeta("name", "keywords", seo.keywords || "");
+    upsertMeta("name", "description", resolvedDescription);
+    upsertMeta("name", "keywords", "");
     upsertMeta("name", "robots", seo.robots || INDEX_ROBOTS);
     upsertCanonical(seo.canonical);
 
     upsertMeta("property", "og:type", seo.ogType || "website");
     upsertMeta("property", "og:url", seo.ogUrl || "");
     upsertMeta("property", "og:title", seo.ogTitle || seo.title);
-    upsertMeta(
-      "property",
-      "og:description",
-      seo.ogDescription || seo.description
-    );
+    upsertMeta("property", "og:description", resolvedDescription);
+    upsertMeta("property", "og:image", resolvedImage);
+    upsertMeta("property", "og:image:width", OG_IMAGE_WIDTH);
+    upsertMeta("property", "og:image:height", OG_IMAGE_HEIGHT);
+    upsertMeta("property", "og:image:type", OG_IMAGE_TYPE);
     upsertMeta(
       "property",
       "og:image:alt",
       seo.ogImageAlt || DEFAULT_IMAGE_ALT
     );
 
-    upsertMeta("name", "twitter:url", seo.ogUrl || "");
-    upsertMeta(
-      "name",
-      "twitter:title",
-      seo.twitterTitle || seo.ogTitle || seo.title
-    );
-    upsertMeta(
-      "name",
-      "twitter:description",
-      seo.twitterDescription || seo.ogDescription || seo.description
-    );
-    upsertMeta(
-      "name",
-      "twitter:image:alt",
-      seo.ogImageAlt || DEFAULT_IMAGE_ALT
-    );
+    // Twitter/X automatically falls back to Open Graph values when twitter:card is set
+    upsertMeta("name", "twitter:url", "");
+    upsertMeta("name", "twitter:title", "");
+    upsertMeta("name", "twitter:description", "");
+    upsertMeta("name", "twitter:image", "");
+    upsertMeta("name", "twitter:image:alt", "");
 
     upsertStructuredData(seo.structuredData);
   }, [
     seo.title,
-    seo.description,
-    seo.keywords,
+    resolvedDescription,
     seo.robots,
     seo.canonical,
     seo.ogType,
     seo.ogUrl,
     seo.ogTitle,
-    seo.ogDescription,
+    resolvedImage,
     seo.ogImageAlt,
-    seo.twitterTitle,
-    seo.twitterDescription,
     seo.structuredData,
   ]);
 

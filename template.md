@@ -31,11 +31,10 @@ flowchart TD
         CSSMgr --> Head["Scoped <style> tag in document.head"]
     end
 
-    subgraph Display & Print
+    subgraph Display
         CompiledHTML --> Viewport["<div class='resume-viewport' dangerouslySetInnerHTML>"]
         Head --> Viewport
         Viewport --> Screen["Live Interactive Preview (0ms Reactive Updates)"]
-        Viewport --> Print["printResumeHTML() / window.print() -> Vector A4 PDF"]
     end
 ```
 
