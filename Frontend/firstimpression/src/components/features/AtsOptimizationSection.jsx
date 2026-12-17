@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ShieldCheck, Printer, Layers, CheckCircle2, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { routes } from "../../routes/routes";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function AtsOptimizationSection() {
   const cards = [
@@ -54,7 +55,7 @@ export default function AtsOptimizationSection() {
           {cards.map((c, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 25 }}
+              initial={ssrInitial({ opacity: 0, y: 25 })}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.5, delay: idx * 0.12 }}

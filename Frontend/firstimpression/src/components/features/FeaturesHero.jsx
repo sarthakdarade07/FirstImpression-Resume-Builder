@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Sparkles, ArrowRight, Play, Bot, Layers, UserCheck, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { routes } from "../../routes/routes";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 const highlights = [
   { icon: Bot, label: "Job Description Analysis" },
@@ -24,7 +25,7 @@ export default function FeaturesHero() {
 
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10 text-center flex flex-col items-center">
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={ssrInitial({ opacity: 0, y: -12 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 border border-red-200/70 text-[var(--theme-red-hover)] font-semibold text-xs sm:text-sm mb-6 shadow-xs"
@@ -34,7 +35,7 @@ export default function FeaturesHero() {
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: 18 }}
+          initial={ssrInitial({ opacity: 0, y: 18 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 max-w-4xl leading-[1.15]"
@@ -46,7 +47,7 @@ export default function FeaturesHero() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 18 }}
+          initial={ssrInitial({ opacity: 0, y: 18 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl leading-relaxed"
@@ -55,7 +56,7 @@ export default function FeaturesHero() {
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={ssrInitial({ opacity: 0, y: 16 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-8 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full sm:w-auto"

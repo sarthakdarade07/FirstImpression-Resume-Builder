@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import Seo from "../components/seo/Seo";
+import { ssrInitial } from "../utils/ssrMotion";
 import {
   AboutHero,
   AboutStorySection,
@@ -21,7 +22,7 @@ export default function AboutUsPage() {
       <Seo routeKey="/about-us" />
 
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={ssrInitial({ opacity: 0 })}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}

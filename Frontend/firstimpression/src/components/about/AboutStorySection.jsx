@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Sparkles, XCircle, CheckCircle2, FileWarning, Layers, Coffee } from "lucide-react";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function AboutStorySection() {
   return (
@@ -27,7 +28,7 @@ export default function AboutStorySection() {
         {/* Side-by-side: Traditional Resume Workflow vs FirstImpression Workflow */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={ssrInitial({ opacity: 0, x: -30 })}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.6 }}
@@ -64,7 +65,7 @@ export default function AboutStorySection() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={ssrInitial({ opacity: 0, x: 30 })}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.6 }}

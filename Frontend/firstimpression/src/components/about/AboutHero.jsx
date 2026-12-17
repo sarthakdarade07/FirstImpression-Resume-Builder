@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { routes } from "../../routes/routes";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function AboutHero() {
   const chips = [
@@ -26,7 +27,7 @@ export default function AboutHero() {
 
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10 text-center flex flex-col items-center">
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: -12 }}
+          initial={ssrInitial({ opacity: 0, scale: 0.9, y: -12 })}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50/90 border border-red-200/80 text-[var(--theme-red-hover)] font-bold text-xs sm:text-sm mb-6 shadow-xs backdrop-blur-sm"
@@ -36,7 +37,7 @@ export default function AboutHero() {
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={ssrInitial({ opacity: 0, y: 20 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 max-w-4xl leading-[1.15]"
@@ -48,7 +49,7 @@ export default function AboutHero() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 18 }}
+          initial={ssrInitial({ opacity: 0, y: 18 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl leading-relaxed"
@@ -57,7 +58,7 @@ export default function AboutHero() {
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={ssrInitial({ opacity: 0, y: 15 })}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-9 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4 w-full sm:w-auto"

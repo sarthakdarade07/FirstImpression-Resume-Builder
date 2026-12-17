@@ -1,13 +1,14 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Zap, ShieldCheck, Palette, Lock, Sparkles, HeartHandshake } from "lucide-react";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function AboutValuesSection() {
   const values = [
     {
       icon: Zap,
       title: "Fast As Light, Zero Fluff",
-      desc: "We respect your time. No 20-step onboarding quizzes or forced questionnaires. Open the studio, edit live, and export immediately.",
+      desc: "We respect your time. No lengthy onboarding quizzes or forced questionnaires. Open the studio, edit live, and customize right away.",
       color: "from-amber-500 to-orange-500",
       border: "border-amber-200/60"
     },
@@ -60,7 +61,7 @@ export default function AboutValuesSection() {
           {values.map((v, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 25 }}
+              initial={ssrInitial({ opacity: 0, y: 25 })}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.5, delay: i * 0.12 }}

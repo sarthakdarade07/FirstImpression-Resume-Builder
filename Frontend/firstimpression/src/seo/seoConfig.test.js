@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BRAND_NAME,
+  PUBLIC_INDEXABLE_ROUTES,
   ROUTE_SEO,
   SITE_URL,
   STATIC_PRERENDER_ROUTES,
@@ -15,16 +16,8 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_ROOT = path.resolve(__dirname, "../..");
 
-const PUBLIC_INDEXABLE_ROUTES = [
-  "/",
-  "/templates",
-  "/features",
-  "/resume",
-  "/pricing",
-  "/about-us",
-];
-
 const PRIVATE_OR_UTILITY_ROUTES = [
+  "/resume",
   "/sign-in",
   "/sign-up",
   "/auth",
@@ -37,7 +30,15 @@ const PRIVATE_OR_UTILITY_ROUTES = [
   "404",
 ];
 
-test("every public indexable route has unique title, description, canonical, and valid JSON-LD", () => {
+test("every public indexable route has unique title, description, canonical, OG tags, no meta keywords, and valid JSON-LD", () => {
+  assert.deepEqual(PUBLIC_INDEXABLE_ROUTES, [
+    "/",
+    "/templates",
+    "/features",
+    "/pricing",
+    "/about-us",
+  ]);
+
   const titles = new Set();
   const descriptions = new Set();
   const canonicals = new Set();
@@ -56,6 +57,11 @@ test("every public indexable route has unique title, description, canonical, and
     canonicals.add(seo.canonical);
 
     assert.match(seo.robots, /^index, follow/);
+    assert.ok(seo.ogTitle, `Missing ogTitle on ${route}`);
+    assert.ok(seo.ogDescription, `Missing ogDescription on ${route}`);
+    assert.ok(seo.ogImage?.startsWith(`${SITE_URL}/`), `Invalid ogImage on ${route}`);
+    assert.equal(seo.keywords, undefined, `meta keywords must be removed on ${route}`);
+
     assert.ok(seo.structuredData, `Missing structuredData on ${route}`);
     assert.equal(seo.structuredData["@context"], "https://schema.org");
 
@@ -88,7 +94,7 @@ test("every public indexable route has unique title, description, canonical, and
   }
 });
 
-test("private, auth, and 404 routes are marked noindex with unique titles and no canonical", () => {
+test("private, /resume, auth, and 404 routes are marked noindex with unique titles and no canonical", () => {
   const titles = new Set();
   for (const route of PRIVATE_OR_UTILITY_ROUTES) {
     const seo = getSeoForRoute(route);
@@ -101,18 +107,24 @@ test("private, auth, and 404 routes are marked noindex with unique titles and no
   }
 });
 
-test("injectRouteSeoIntoHtml produces route-specific initial HTML without duplicate head tags", () => {
+test("injectRouteSeoIntoHtml produces route-specific initial HTML without duplicate head tags or meta keywords", () => {
   const indexHtml = fs.readFileSync(path.join(FRONTEND_ROOT, "index.html"), "utf8");
+  assert.equal(/name="keywords"/i.test(indexHtml), false, "index.html must not contain meta keywords");
 
   for (const route of STATIC_PRERENDER_ROUTES) {
     const seo = getSeoForRoute(route);
-    const html = injectRouteSeoIntoHtml(indexHtml, route);
+    const html = injectRouteSeoIntoHtml(indexHtml, route, "<h1>Sample</h1>");
 
     assert.equal((html.match(/<title>/g) || []).length, 1, `Expected 1 <title> in ${route}`);
     assert.equal(
       (html.match(/name="description"/g) || []).length,
       1,
       `Expected 1 description meta in ${route}`
+    );
+    assert.equal(
+      /name="keywords"/i.test(html),
+      false,
+      `Unexpected meta keywords in ${route}`
     );
     assert.equal(
       (html.match(/rel="canonical"/g) || []).length,
@@ -124,11 +136,12 @@ test("injectRouteSeoIntoHtml produces route-specific initial HTML without duplic
       seo.structuredData ? 1 : 0,
       `Unexpected JSON-LD count in ${route}`
     );
+    assert.ok(html.includes('<div id="root"><h1>Sample</h1></div>'));
     assert.ok(html.includes(seo.title.replace(/&/g, "&amp;")) || html.includes(seo.title), `${route} HTML must embed route title`);
   }
 });
 
-test("sitemap.xml matches all public indexable routes under www.firstimpression.live with valid lastmod", () => {
+test("sitemap.xml matches only the 5 public indexable routes under www.firstimpression.live with valid lastmod", () => {
   const sitemapXml = fs.readFileSync(path.join(FRONTEND_ROOT, "public/sitemap.xml"), "utf8");
   const locs = [...sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].trim());
   const lastmods = [...sitemapXml.matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map((m) => m[1].trim());
@@ -136,10 +149,26 @@ test("sitemap.xml matches all public indexable routes under www.firstimpression.
     locs.sort(),
     PUBLIC_INDEXABLE_ROUTES.map((r) => `${SITE_URL}${r}`).sort()
   );
+  assert.equal(locs.includes(`${SITE_URL}/resume`), false);
   assert.equal(lastmods.length, PUBLIC_INDEXABLE_ROUTES.length);
   for (const d of lastmods) {
     assert.match(d, /^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+test("vercel.json enforces 301 non-www to www redirect, cleanUrls, and no wildcard rewrite masking 404s", () => {
+  const vercelJson = JSON.parse(
+    fs.readFileSync(path.join(FRONTEND_ROOT, "vercel.json"), "utf8")
+  );
+  assert.equal(vercelJson.cleanUrls, true);
+  assert.equal(vercelJson.trailingSlash, false);
+  assert.equal(vercelJson.rewrites, undefined);
+  assert.ok(Array.isArray(vercelJson.redirects) && vercelJson.redirects.length === 1);
+  assert.equal(vercelJson.redirects[0].statusCode, 301);
+  assert.equal(vercelJson.redirects[0].destination, "https://www.firstimpression.live/$1");
+  assert.deepEqual(vercelJson.redirects[0].has, [
+    { type: "host", value: "firstimpression.live" },
+  ]);
 });
 
 test("ROUTE_SEO covers every expected route without undefined entries", () => {

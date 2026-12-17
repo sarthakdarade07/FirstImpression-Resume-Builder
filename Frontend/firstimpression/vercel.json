@@ -1,8 +1,18 @@
 {
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "has": [
+        {
+          "type": "host",
+          "value": "firstimpression.live"
+        }
+      ],
+      "destination": "https://www.firstimpression.live/$1",
+      "statusCode": 301
     }
   ]
 }

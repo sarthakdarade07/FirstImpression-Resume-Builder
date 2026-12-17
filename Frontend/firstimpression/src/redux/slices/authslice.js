@@ -4,19 +4,21 @@ import { createSlice } from "@reduxjs/toolkit";
 import { loginUser } from "../thunks/auththunk";
 import { getValidToken } from "../../util/auth";
 
+const hasLocalStorage = typeof localStorage !== "undefined";
+
 let storedUser = null;
 const token = getValidToken();
-if (token) {
+if (token && hasLocalStorage) {
   try {
     const rawUser = localStorage.getItem("user");
     if (rawUser) storedUser = JSON.parse(rawUser);
-  } catch (e) { 
+  } catch (e) {
     storedUser = null;
   }
 }
 
 const initialState = {
-  token: localStorage.getItem("jwtToken"),
+  token: hasLocalStorage ? localStorage.getItem("jwtToken") : null,
   user: storedUser,
 };
 

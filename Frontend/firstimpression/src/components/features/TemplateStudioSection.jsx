@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { routes } from "../../routes/routes";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function TemplateStudioSection() {
   const templates = [
@@ -61,7 +62,7 @@ export default function TemplateStudioSection() {
           {templates.map((t, idx) => (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 25 }}
+              initial={ssrInitial({ opacity: 0, y: 25 })}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.5, delay: idx * 0.12 }}

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { routes } from '../../routes/routes';
+import { ssrInitial } from '../../utils/ssrMotion';
 
 const CallToAction = () => {
   return (
@@ -12,7 +13,7 @@ const CallToAction = () => {
 
       <div className="max-w-[1024px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 24, scale: 0.99 }}
+          initial={ssrInitial({ opacity: 0, y: 24, scale: 0.99 })}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: "easeOut" }}

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { UserCheck, ArrowRight, CheckCircle2, ShieldCheck, Database, Zap, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { routes } from "../../routes/routes";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function ProfileSyncSection() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function ProfileSyncSection() {
         <div className="flex flex-col lg:flex-row-reverse items-center gap-12 lg:gap-16">
           {/* Right Column: Descriptions */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={ssrInitial({ opacity: 0, x: 30 })}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6 }}
@@ -66,7 +67,7 @@ export default function ProfileSyncSection() {
 
           {/* Left Column: Visual Sync Flow Card */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={ssrInitial({ opacity: 0, x: -30 })}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6 }}
@@ -112,11 +113,11 @@ export default function ProfileSyncSection() {
                     <span className="text-gray-400">Senior Product Designer</span>
                   </div>
                   <div className="text-[10px] text-gray-500 flex gap-3">
-                    <span>? sarah@example.com</span>
-                    <span>?? San Francisco, CA</span>
+                    <span>sarah@example.com</span>
+                    <span>San Francisco, CA</span>
                   </div>
                   <div className="text-[10px] text-gray-500">
-                    <span>? 6+ Yrs Experience • Figma, Prototyping, Design Systems</span>
+                    <span>Experience - Figma, Prototyping, Design Systems</span>
                   </div>
                 </div>
               </div>

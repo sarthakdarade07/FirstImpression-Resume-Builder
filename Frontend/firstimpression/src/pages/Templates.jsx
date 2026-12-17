@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchTemplates } from "../redux/thunks/templateThunks";
 import { createResumeThunk } from "../redux/thunks/resumeThunks";
 import { routes } from "../routes/routes";
+import { ssrInitial } from "../utils/ssrMotion";
 
 const Templates = () => {
   const navigate = useNavigate();
@@ -108,7 +109,7 @@ const Templates = () => {
       {/* Templates */}
 
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={ssrInitial({ opacity: 0 })}
         animate={{ opacity: 1 }}
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredTemplates.map((template) => {

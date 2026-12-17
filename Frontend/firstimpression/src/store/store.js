@@ -7,15 +7,19 @@ import resumeReducer from "../redux/slices/resumeSlice";
 import templateReducer from "../redux/slices/templateSlice";
 import profileReducer from "../redux/slices/profileSlice";
 
-const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    metadata: metadataReducer,
-    jd: jdReducer,
-    resume: resumeReducer,
-    template: templateReducer,
-    profile: profileReducer,
-  },
-});
+export function createAppStore() {
+  return configureStore({
+    reducer: {
+      auth: authReducer,
+      metadata: metadataReducer,
+      jd: jdReducer,
+      resume: resumeReducer,
+      template: templateReducer,
+      profile: profileReducer,
+    },
+  });
+}
+
+const store = createAppStore();
 
 export default store;

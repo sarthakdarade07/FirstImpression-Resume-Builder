@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Volume2, VolumeX, Play, Pause, Sparkles, CheckCircle2 } from "lucide-react";
 import processVideo from "../../assets/videos/first impression process.mp4";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function FeaturesVideoSection() {
   const videoRef = useRef(null);
@@ -46,7 +47,7 @@ export default function FeaturesVideoSection() {
   const steps = [
     { num: "01", title: "Select a Template", desc: "Choose an ATS layout tailored for your target industry." },
     { num: "02", title: "Upload or Paste the Job Description", desc: "Our AI extracts key skills and tailors your resume bullets." },
-    { num: "03", title: "Export & Apply", desc: "Download high-resolution print-ready PDFs and start landing interviews." },
+    { num: "03", title: "Export & Apply", desc: "Download selectable-text A4 PDFs ready to upload for your job applications." },
   ];
 
   return (
@@ -85,7 +86,7 @@ export default function FeaturesVideoSection() {
 
         {/* Video Player Box with Ambient Glow */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={ssrInitial({ opacity: 0, scale: 0.96 })}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.6 }}

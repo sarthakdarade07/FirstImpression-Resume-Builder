@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, VolumeX, Play } from 'lucide-react';
 import HeroVideo from "../../assets/videos/firstimpression-ad-video.webm";
+import { ssrInitial } from '../../utils/ssrMotion';
 
 const AdvertisementVideo = () => {
   const videoRef = useRef(null);
@@ -63,7 +64,7 @@ const AdvertisementVideo = () => {
         
         <div className="text-center mb-10 space-y-4">
           <motion.h2 
-            initial={{ opacity: 0, y: 20 }}
+            initial={ssrInitial({ opacity: 0, y: 20 })}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-3xl sm:text-4xl font-extrabold text-gray-900"
@@ -71,7 +72,7 @@ const AdvertisementVideo = () => {
             See FirstImpression in Action
           </motion.h2>
           <motion.p 
-            initial={{ opacity: 0, y: 20 }}
+            initial={ssrInitial({ opacity: 0, y: 20 })}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
@@ -83,7 +84,7 @@ const AdvertisementVideo = () => {
 
         {/* Video Container (16:9 Aspect Ratio) */}
         <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={ssrInitial({ opacity: 0, scale: 0.95 })}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, ease: "easeOut" }}

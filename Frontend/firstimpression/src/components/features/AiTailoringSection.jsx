@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Sparkles, Bot, CheckCircle2, Zap, ArrowRight, Target, BrainCircuit, FileSearch, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { routes } from "../../routes/routes";
+import { ssrInitial } from "../../utils/ssrMotion";
 
 export default function AiTailoringSection() {
   const benefits = [
@@ -28,7 +29,7 @@ export default function AiTailoringSection() {
       <div className="max-w-[1280px] mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={ssrInitial({ opacity: 0, x: -30 })}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6 }}
@@ -90,7 +91,7 @@ export default function AiTailoringSection() {
 
           {/* Right Column: Illustrative Workflow Preview Card */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={ssrInitial({ opacity: 0, x: 30 })}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.6 }}

@@ -3,6 +3,9 @@ import { motion } from "framer-motion";
 
 const SplashScreen = ({ onComplete }) => {
   const [stage, setStage] = useState(() => {
+    if (typeof window === "undefined" || typeof sessionStorage === "undefined") {
+      return "finished";
+    }
     return sessionStorage.getItem("hasSeenSplash") ? "finished" : "entering";
   });
   const [initialScale] = useState(() =>

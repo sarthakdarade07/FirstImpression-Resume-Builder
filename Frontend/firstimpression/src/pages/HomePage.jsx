@@ -11,9 +11,12 @@ import Footer from "../components/Footer";
 import Seo from "../components/seo/Seo";
 
 export default function HomePage() {
-  const [isSplashFinished, setIsSplashFinished] = useState(
-    () => sessionStorage.getItem("hasSeenSplash") === "true"
-  );
+  const [isSplashFinished, setIsSplashFinished] = useState(() => {
+    if (typeof window === "undefined" || typeof sessionStorage === "undefined") {
+      return true;
+    }
+    return sessionStorage.getItem("hasSeenSplash") === "true";
+  });
 
   return (
     <>

@@ -1,6 +1,7 @@
 export const SITE_URL = "https://www.firstimpression.live";
 export const BRAND_NAME = "FirstImpression";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/Firstimpression_icon_logo.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-home.png`;
+export const ORGANIZATION_LOGO = `${SITE_URL}/icon-512x512.png`;
 export const DEFAULT_IMAGE_ALT = `${BRAND_NAME} AI Resume Builder`;
 export const INDEX_ROBOTS =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
@@ -17,7 +18,7 @@ const SHARED_ORGANIZATION = {
   url: `${SITE_URL}/`,
   logo: {
     "@type": "ImageObject",
-    url: DEFAULT_OG_IMAGE,
+    url: ORGANIZATION_LOGO,
   },
   email: "firstimpression7070@gmail.com",
   sameAs: [
@@ -72,35 +73,15 @@ export const ROUTE_SEO = {
     title: "Free AI Resume Builder | ATS-Friendly Resume Maker – FirstImpression",
     description:
       "Create professional, ATS-friendly resumes with FirstImpression's free AI resume builder. Analyze job descriptions, tailor your resume with AI, identify skill gaps and create customized resumes for every job application.",
-    keywords:
-      "AI Resume Builder, Free AI Resume Builder, Resume Builder, Free Resume Builder, Online Resume Builder, ATS Resume Builder, ATS Friendly Resume Builder, FirstImpression",
     canonical: `${SITE_URL}/`,
     robots: INDEX_ROBOTS,
     ogType: "website",
+    ogImage: `${SITE_URL}/og-home.png`,
     ogTitle:
       "Free AI Resume Builder | ATS-Friendly Resume Maker – FirstImpression",
     ogDescription:
       "Build ATS-friendly resumes online with FirstImpression. Analyze job descriptions, extract keywords, identify missing skills, tailor separate resume versions with AI, and export PDFs.",
     ogImageAlt: "FirstImpression Free AI Resume Builder",
-    noscriptHtml: `
-      <main>
-        <h1>Build an ATS-Friendly Resume with AI</h1>
-        <p>
-          Create tailored resumes, analyze job descriptions, identify skill gaps and
-          improve your resume with AI using ${BRAND_NAME}. Choose ATS-friendly resume
-          templates, store multiple tailored resume versions, and export clean PDFs.
-        </p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="${SITE_URL}/">AI Resume Builder Home</a></li>
-            <li><a href="${SITE_URL}/templates">Explore ATS-Friendly Resume Templates</a></li>
-            <li><a href="${SITE_URL}/features">AI Resume Optimization Features</a></li>
-            <li><a href="${SITE_URL}/resume">Create Your Professional Resume Online</a></li>
-            <li><a href="${SITE_URL}/pricing">Pricing and Free Plan Limits</a></li>
-            <li><a href="${SITE_URL}/about-us">About ${BRAND_NAME}</a></li>
-          </ul>
-        </nav>
-      </main>`,
     structuredData: {
       "@context": "https://schema.org",
       "@graph": [
@@ -125,7 +106,8 @@ export const ROUTE_SEO = {
           name: `${BRAND_NAME} AI Resume Builder`,
           url: `${SITE_URL}/`,
           applicationCategory: "BusinessApplication",
-          applicationSubCategory: "AI Resume Builder & Job Description Optimization Tool",
+          applicationSubCategory:
+            "AI Resume Builder & Job Description Optimization Tool",
           operatingSystem: "Web Browser",
           isAccessibleForFree: true,
           inLanguage: "en-US",
@@ -182,32 +164,14 @@ export const ROUTE_SEO = {
     title: "ATS-Friendly Resume Templates | Professional Resume Designs",
     description:
       "Explore professional resume templates designed for clear formatting and readability. Choose a resume layout, customize your details and create a job-ready resume with FirstImpression.",
-    keywords:
-      "ATS Friendly Resume Templates, Professional Resume Templates, Free Resume Templates, Modern Resume Templates, Professional CV Templates, Editable Resume Templates",
     canonical: `${SITE_URL}/templates`,
     robots: INDEX_ROBOTS,
     ogType: "website",
+    ogImage: `${SITE_URL}/og-templates.png`,
     ogTitle: "ATS-Friendly Resume Templates | Professional Resume Designs",
     ogDescription:
       "Browse clean single-column and two-column resume templates on FirstImpression. Preview layouts, edit your details online, and export job-ready PDFs.",
     ogImageAlt: "FirstImpression ATS-Friendly Resume Templates",
-    noscriptHtml: `
-      <main>
-        <h1>Professional Resume Templates for Every Career</h1>
-        <p>
-          Explore Modern Sidebar (two-column) and Classic Single-Column resume layouts on
-          ${BRAND_NAME}. Customize your resume online, tailor it to job descriptions, and
-          export clean PDFs.
-        </p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="${SITE_URL}/">${BRAND_NAME} AI Resume Builder</a></li>
-            <li><a href="${SITE_URL}/resume">Create Your Professional Resume Online</a></li>
-            <li><a href="${SITE_URL}/features">AI Resume Optimization Features</a></li>
-            <li><a href="${SITE_URL}/pricing">View Plans and Usage Limits</a></li>
-          </ul>
-        </nav>
-      </main>`,
     structuredData: {
       "@context": "https://schema.org",
       "@graph": [
@@ -233,32 +197,14 @@ export const ROUTE_SEO = {
     title: "AI Resume Builder Features | Resume Analysis & Optimization",
     description:
       "Discover FirstImpression's AI resume tools. Analyze job descriptions, identify missing keywords, find skill gaps and tailor your resume to match individual job opportunities.",
-    keywords:
-      "AI Resume Builder Features, AI Resume Optimization, Job Description Analysis Tool, Resume Skill Gap Analysis, AI Resume Improvement, Resume Keyword Analysis",
     canonical: `${SITE_URL}/features`,
     robots: INDEX_ROBOTS,
     ogType: "website",
+    ogImage: `${SITE_URL}/og-features.png`,
     ogTitle: "AI Resume Builder Features | Resume Analysis & Optimization",
     ogDescription:
       "Explore FirstImpression's AI resume building workflow: job description keyword extraction, skill-gap detection, targeted tailoring, one-click profile sync, and PDF export.",
     ogImageAlt: "FirstImpression AI Resume Builder Features",
-    noscriptHtml: `
-      <main>
-        <h1>Everything You Need to Build a Better Resume</h1>
-        <p>
-          Explore ${BRAND_NAME} features: AI resume building, ATS-friendly templates,
-          job description analysis, keyword extraction, skill-gap analysis, separate tailored
-          resume versions, and clean PDF export.
-        </p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="${SITE_URL}/">${BRAND_NAME} AI Resume Builder</a></li>
-            <li><a href="${SITE_URL}/templates">Explore ATS-Friendly Resume Templates</a></li>
-            <li><a href="${SITE_URL}/resume">Create Your Resume Online</a></li>
-            <li><a href="${SITE_URL}/pricing">Pricing and AI Limits</a></li>
-          </ul>
-        </nav>
-      </main>`,
     structuredData: {
       "@context": "https://schema.org",
       "@graph": [
@@ -279,88 +225,19 @@ export const ROUTE_SEO = {
     },
   },
 
-  "/resume": {
-    path: "/resume",
-    title: "Create Your Resume Online with AI | FirstImpression",
-    description:
-      "Build your professional resume online using FirstImpression. Add your experience, education, projects and skills, customize your resume and export it as a PDF.",
-    keywords:
-      "Create Resume Online, Online Resume Creator, Build Resume with AI, Create Professional Resume, Free Online Resume Maker",
-    canonical: `${SITE_URL}/resume`,
-    robots: INDEX_ROBOTS,
-    ogType: "website",
-    ogTitle: "Create Your Resume Online with AI | FirstImpression",
-    ogDescription:
-      "Build and customize your resume online with live preview, AI job description analysis, template switching, and PDF export in FirstImpression.",
-    ogImageAlt: "Create Your Resume Online with FirstImpression",
-    noscriptHtml: `
-      <main>
-        <h1>Create Your Professional Resume Online</h1>
-        <p>
-          Use ${BRAND_NAME} to create a professional resume online. Add experience,
-          education, projects, skills, and certifications, switch ATS-friendly layouts,
-          analyze job descriptions with AI, and export your resume as a PDF.
-        </p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="${SITE_URL}/">${BRAND_NAME} Home</a></li>
-            <li><a href="${SITE_URL}/templates">Explore ATS-Friendly Resume Templates</a></li>
-            <li><a href="${SITE_URL}/features">AI Resume Optimization Tools</a></li>
-            <li><a href="${SITE_URL}/pricing">Pricing and Usage Details</a></li>
-          </ul>
-        </nav>
-      </main>`,
-    structuredData: {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "WebPage",
-          "@id": `${SITE_URL}/resume#webpage`,
-          url: `${SITE_URL}/resume`,
-          name: "Create Your Resume Online with AI | FirstImpression",
-          description:
-            "Build your professional resume online using FirstImpression. Add your experience, education, projects and skills, customize your resume and export it as a PDF.",
-          isPartOf: { "@id": WEBSITE_ID },
-          about: { "@id": WEBAPP_ID },
-          breadcrumb: { "@id": `${SITE_URL}/resume#breadcrumb` },
-          inLanguage: "en-US",
-        },
-        createBreadcrumbSchema("/resume", "Create Resume Online"),
-      ],
-    },
-  },
-
   "/pricing": {
     path: "/pricing",
     title: "FirstImpression Pricing | Free AI Resume Builder",
     description:
       "Explore FirstImpression's resume builder plans and available features. Create professional resumes and discover tools for job description analysis and AI-powered resume improvement.",
-    keywords:
-      "Free Resume Builder, AI Resume Builder Pricing, Free Resume Creation Tool, Resume Builder Plans, FirstImpression Pricing",
     canonical: `${SITE_URL}/pricing`,
     robots: INDEX_ROBOTS,
     ogType: "website",
+    ogImage: `${SITE_URL}/og-pricing.png`,
     ogTitle: "FirstImpression Pricing | Free AI Resume Builder",
     ogDescription:
       "See what is included in the FirstImpression Free Basic Plan, including resume creation, templates, PDF export, and transparent daily AI usage limits.",
     ogImageAlt: "FirstImpression Pricing and Free Basic Plan",
-    noscriptHtml: `
-      <main>
-        <h1>Simple and Transparent Resume Builder Pricing</h1>
-        <p>
-          ${BRAND_NAME} currently provides the Free Basic Plan with access to resume
-          templates, live editing, separate saved resumes, PDF exports, up to 2 AI job
-          description tailorings per 24 hours, and up to 5 AI update queries per 24 hours.
-        </p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="${SITE_URL}/">${BRAND_NAME} AI Resume Builder</a></li>
-            <li><a href="${SITE_URL}/features">Explore AI Features</a></li>
-            <li><a href="${SITE_URL}/resume">Create Your Resume Online</a></li>
-            <li><a href="${SITE_URL}/templates">Browse Resume Templates</a></li>
-          </ul>
-        </nav>
-      </main>`,
     structuredData: {
       "@context": "https://schema.org",
       "@graph": [
@@ -386,32 +263,14 @@ export const ROUTE_SEO = {
     title: "About FirstImpression | AI-Powered Resume Builder",
     description:
       "Learn about FirstImpression, an AI-powered resume building platform designed to simplify resume creation, job description analysis and resume customization.",
-    keywords:
-      "FirstImpression AI Resume Builder, AI-Powered Resume Creation, Online Resume Building Platform, FirstImpression Resume Maker",
     canonical: `${SITE_URL}/about-us`,
     robots: INDEX_ROBOTS,
     ogType: "website",
+    ogImage: `${SITE_URL}/og-about.png`,
     ogTitle: "About FirstImpression | AI-Powered Resume Builder",
     ogDescription:
       "Discover how FirstImpression simplifies creating ATS-friendly resumes, analyzing job descriptions, and customizing applications with structured layouts and AI tools.",
     ogImageAlt: "About FirstImpression AI Resume Builder",
-    noscriptHtml: `
-      <main>
-        <h1>Making Resume Building Simpler with AI</h1>
-        <p>
-          Learn why ${BRAND_NAME} was created: to eliminate repetitive copy-pasting and
-          manual document formatting with a master career profile, ATS-friendly layouts,
-          and AI-assisted job description tailoring.
-        </p>
-        <nav aria-label="Primary navigation">
-          <ul>
-            <li><a href="${SITE_URL}/">${BRAND_NAME} AI Resume Builder</a></li>
-            <li><a href="${SITE_URL}/features">AI Resume Builder Features</a></li>
-            <li><a href="${SITE_URL}/templates">Explore Resume Templates</a></li>
-            <li><a href="${SITE_URL}/pricing">Pricing Overview</a></li>
-          </ul>
-        </nav>
-      </main>`,
     structuredData: {
       "@context": "https://schema.org",
       "@graph": [
@@ -433,15 +292,30 @@ export const ROUTE_SEO = {
     },
   },
 
+  "/resume": {
+    path: "/resume",
+    title: "Resume Studio | FirstImpression",
+    description:
+      "Interactive FirstImpression Resume Studio workspace for editing resume sections, running AI job description tailoring, and exporting PDFs.",
+    canonical: null,
+    robots: NOINDEX_ROBOTS,
+    ogType: "website",
+    ogImage: `${SITE_URL}/og-resume.png`,
+    ogTitle: "Resume Studio | FirstImpression",
+    ogDescription:
+      "Interactive FirstImpression Resume Studio workspace for editing resumes and exporting PDFs.",
+    ogImageAlt: "FirstImpression Resume Studio",
+  },
+
   "/sign-in": {
     path: "/sign-in",
     title: "Sign In | FirstImpression",
     description:
       "Sign in to your FirstImpression account to manage saved resumes and your career profile.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Sign In | FirstImpression",
     ogDescription: "Sign in to access your FirstImpression resumes and profile.",
     ogImageAlt: "FirstImpression Sign In",
@@ -452,10 +326,10 @@ export const ROUTE_SEO = {
     title: "Create Free Account | FirstImpression",
     description:
       "Create a free FirstImpression account to build resumes, analyze job descriptions, and export PDFs.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Create Free Account | FirstImpression",
     ogDescription: "Create your FirstImpression account.",
     ogImageAlt: "FirstImpression Sign Up",
@@ -465,10 +339,10 @@ export const ROUTE_SEO = {
     path: "/auth",
     title: "Account Access | FirstImpression",
     description: "Access your FirstImpression account.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Account Access | FirstImpression",
     ogDescription: "Access your FirstImpression account.",
     ogImageAlt: "FirstImpression Account Access",
@@ -478,10 +352,10 @@ export const ROUTE_SEO = {
     path: "/forgot-password",
     title: "Reset Password | FirstImpression",
     description: "Reset your FirstImpression account password.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Reset Password | FirstImpression",
     ogDescription: "Reset your FirstImpression account password.",
     ogImageAlt: "FirstImpression Password Reset",
@@ -491,10 +365,10 @@ export const ROUTE_SEO = {
     path: "/otp",
     title: "Verify Account | FirstImpression",
     description: "Verify your email address with a one-time code on FirstImpression.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Verify Account | FirstImpression",
     ogDescription: "Verify your email address on FirstImpression.",
     ogImageAlt: "FirstImpression Verification",
@@ -504,10 +378,10 @@ export const ROUTE_SEO = {
     path: "/change-password",
     title: "Change Password | FirstImpression",
     description: "Update your FirstImpression account password.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Change Password | FirstImpression",
     ogDescription: "Update your FirstImpression account password.",
     ogImageAlt: "FirstImpression Change Password",
@@ -517,10 +391,10 @@ export const ROUTE_SEO = {
     path: "/dashboard",
     title: "Dashboard | FirstImpression",
     description: "Manage your saved resumes and templates in FirstImpression.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Dashboard | FirstImpression",
     ogDescription: "Manage your resumes in FirstImpression.",
     ogImageAlt: "FirstImpression Dashboard",
@@ -531,10 +405,10 @@ export const ROUTE_SEO = {
     title: "Master Profile | FirstImpression",
     description:
       "Manage your experience, education, skills, projects, and certifications in your FirstImpression master profile.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Master Profile | FirstImpression",
     ogDescription: "Manage your master career profile in FirstImpression.",
     ogImageAlt: "FirstImpression Profile",
@@ -544,10 +418,10 @@ export const ROUTE_SEO = {
     path: "/account",
     title: "Account Settings | FirstImpression",
     description: "Manage your FirstImpression account settings and security.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Account Settings | FirstImpression",
     ogDescription: "Manage your FirstImpression account settings.",
     ogImageAlt: "FirstImpression Account Settings",
@@ -558,33 +432,54 @@ export const ROUTE_SEO = {
     title: "Page Not Found | FirstImpression",
     description:
       "The page you requested could not be found on FirstImpression. Return to the homepage to build your resume.",
-    keywords: "",
     canonical: null,
     robots: NOINDEX_ROBOTS,
     ogType: "website",
+    ogImage: DEFAULT_OG_IMAGE,
     ogTitle: "Page Not Found | FirstImpression",
     ogDescription: "Return to FirstImpression AI Resume Builder.",
     ogImageAlt: "FirstImpression – Page Not Found",
   },
 };
 
-// Routes emitted as static HTML files in dist/ during build for clean initial HTML delivery
-export const STATIC_PRERENDER_ROUTES = [
+export const PUBLIC_INDEXABLE_ROUTES = [
   "/",
   "/templates",
   "/features",
-  "/resume",
   "/pricing",
   "/about-us",
+];
+
+// Rendered with React SSR markup inside <div id="root">
+export const SSR_PRERENDER_ROUTES = [
+  ...PUBLIC_INDEXABLE_ROUTES,
+  "/resume",
+  "/404",
+];
+
+// Auth / private app shell routes emitted with noindex metadata so direct refreshes return 200 without exposing user data
+export const APP_SHELL_ROUTES = [
   "/sign-in",
   "/sign-up",
   "/auth",
+  "/forgot-password",
+  "/otp",
+  "/change-password",
+  "/dashboard",
+  "/profile",
+  "/account",
+];
+
+export const STATIC_PRERENDER_ROUTES = [
+  ...SSR_PRERENDER_ROUTES,
+  ...APP_SHELL_ROUTES,
 ];
 
 export function normalizeRouteKey(routeKey) {
   if (!routeKey) return "/";
   const clean =
     String(routeKey).split("?")[0].split("#")[0].replace(/\/+$/, "") || "/";
+  if (clean === "/404") return "404";
   return ROUTE_SEO[clean] ? clean : "404";
 }
 
@@ -596,6 +491,9 @@ export function getSeoForRoute(routeKey = "/", overrides = {}) {
   };
   if (overrides.canonical === undefined && base.canonical === null) {
     merged.canonical = null;
+  }
+  if (!merged.ogImage) {
+    merged.ogImage = DEFAULT_OG_IMAGE;
   }
   if (!merged.ogUrl && merged.canonical) {
     merged.ogUrl = merged.canonical;
@@ -623,17 +521,8 @@ export function renderHeadSeoMarkup(seo) {
   const lines = [
     `<title>${escapeHtml(seo.title)}</title>`,
     `<meta name="description" content="${escapeHtml(seo.description)}" data-seo="true" />`,
+    `<meta name="robots" content="${escapeHtml(seo.robots || INDEX_ROBOTS)}" data-seo="true" />`,
   ];
-
-  if (seo.keywords) {
-    lines.push(
-      `<meta name="keywords" content="${escapeHtml(seo.keywords)}" data-seo="true" />`
-    );
-  }
-
-  lines.push(
-    `<meta name="robots" content="${escapeHtml(seo.robots || INDEX_ROBOTS)}" data-seo="true" />`
-  );
 
   if (seo.canonical) {
     lines.push(
@@ -658,6 +547,11 @@ export function renderHeadSeoMarkup(seo) {
     )}" data-seo="true" />`
   );
   lines.push(
+    `<meta property="og:image" content="${escapeHtml(
+      seo.ogImage || DEFAULT_OG_IMAGE
+    )}" data-seo="true" />`
+  );
+  lines.push(
     `<meta property="og:image:alt" content="${escapeHtml(
       seo.ogImageAlt || DEFAULT_IMAGE_ALT
     )}" data-seo="true" />`
@@ -679,6 +573,11 @@ export function renderHeadSeoMarkup(seo) {
     )}" data-seo="true" />`
   );
   lines.push(
+    `<meta name="twitter:image" content="${escapeHtml(
+      seo.ogImage || DEFAULT_OG_IMAGE
+    )}" data-seo="true" />`
+  );
+  lines.push(
     `<meta name="twitter:image:alt" content="${escapeHtml(
       seo.ogImageAlt || DEFAULT_IMAGE_ALT
     )}" data-seo="true" />`
@@ -697,10 +596,9 @@ export function renderHeadSeoMarkup(seo) {
 
 const HEAD_BLOCK_REGEX =
   /<!--\s*SEO_HEAD_START\s*-->[\s\S]*?<!--\s*SEO_HEAD_END\s*-->/;
-const NOSCRIPT_BLOCK_REGEX =
-  /<!--\s*SEO_NOSCRIPT_START\s*-->[\s\S]*?<!--\s*SEO_NOSCRIPT_END\s*-->/;
+const ROOT_DIV_REGEX = /<div\s+id="root"\s*><\/div>/;
 
-export function injectRouteSeoIntoHtml(baseHtml, routeKey) {
+export function injectRouteSeoIntoHtml(baseHtml, routeKey, appHtml = "") {
   const seo = getSeoForRoute(routeKey);
   if (!HEAD_BLOCK_REGEX.test(baseHtml)) {
     throw new Error("Base HTML is missing SEO_HEAD_START / SEO_HEAD_END markers.");
@@ -708,14 +606,15 @@ export function injectRouteSeoIntoHtml(baseHtml, routeKey) {
 
   let result = baseHtml.replace(
     HEAD_BLOCK_REGEX,
-    `<!-- SEO_HEAD_START -->\n    ${renderHeadSeoMarkup(seo)}\n    <!-- SEO_HEAD_END -->`
+    () =>
+      `<!-- SEO_HEAD_START -->\n    ${renderHeadSeoMarkup(seo)}\n    <!-- SEO_HEAD_END -->`
   );
 
-  if (seo.noscriptHtml && NOSCRIPT_BLOCK_REGEX.test(result)) {
-    result = result.replace(
-      NOSCRIPT_BLOCK_REGEX,
-      `<!-- SEO_NOSCRIPT_START -->${seo.noscriptHtml}\n    <!-- SEO_NOSCRIPT_END -->`
-    );
+  if (appHtml) {
+    if (!ROOT_DIV_REGEX.test(result)) {
+      throw new Error('Base HTML is missing empty <div id="root"></div> mount node.');
+    }
+    result = result.replace(ROOT_DIV_REGEX, () => `<div id="root">${appHtml}</div>`);
   }
 
   return result;

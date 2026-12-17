@@ -1,6 +1,7 @@
 import { useLayoutEffect } from "react";
 import {
   DEFAULT_IMAGE_ALT,
+  DEFAULT_OG_IMAGE,
   INDEX_ROBOTS,
   getSeoForRoute,
   serializeJsonLd,
@@ -81,7 +82,6 @@ export default function Seo({
   routeKey = "/",
   title,
   description,
-  keywords,
   canonical,
   robots,
   ogTitle,
@@ -93,7 +93,6 @@ export default function Seo({
   const overrides = {};
   if (title !== undefined) overrides.title = title;
   if (description !== undefined) overrides.description = description;
-  if (keywords !== undefined) overrides.keywords = keywords;
   if (canonical !== undefined) overrides.canonical = canonical;
   if (robots !== undefined) overrides.robots = robots;
   if (ogTitle !== undefined) overrides.ogTitle = ogTitle;
@@ -115,8 +114,11 @@ export default function Seo({
       titles[i].remove();
     }
 
+    document.head
+      .querySelectorAll('meta[name="keywords"]')
+      .forEach((node) => node.remove());
+
     upsertMeta("name", "description", seo.description);
-    upsertMeta("name", "keywords", seo.keywords || "");
     upsertMeta("name", "robots", seo.robots || INDEX_ROBOTS);
     upsertCanonical(seo.canonical);
 
@@ -128,6 +130,7 @@ export default function Seo({
       "og:description",
       seo.ogDescription || seo.description
     );
+    upsertMeta("property", "og:image", seo.ogImage || DEFAULT_OG_IMAGE);
     upsertMeta(
       "property",
       "og:image:alt",
@@ -145,6 +148,7 @@ export default function Seo({
       "twitter:description",
       seo.twitterDescription || seo.ogDescription || seo.description
     );
+    upsertMeta("name", "twitter:image", seo.ogImage || DEFAULT_OG_IMAGE);
     upsertMeta(
       "name",
       "twitter:image:alt",
@@ -155,13 +159,13 @@ export default function Seo({
   }, [
     seo.title,
     seo.description,
-    seo.keywords,
     seo.robots,
     seo.canonical,
     seo.ogType,
     seo.ogUrl,
     seo.ogTitle,
     seo.ogDescription,
+    seo.ogImage,
     seo.ogImageAlt,
     seo.twitterTitle,
     seo.twitterDescription,

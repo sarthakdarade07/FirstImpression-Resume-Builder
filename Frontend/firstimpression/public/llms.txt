@@ -8,11 +8,10 @@
 - **Separate Tailored Versions**: Maintain one master profile and save separate tailored resume versions for individual job applications.
 - **Free Basic Plan with Clear AI Limits**: Resume editing, templates, saved resumes, and PDF exports are included on the Free Basic Plan, with up to 2 AI job description tailorings and 5 AI resume update queries per 24 hours.
 
-## Public Pages
+## Public Indexable Pages
 - AI Resume Builder Home: https://www.firstimpression.live/
 - ATS-Friendly Resume Templates: https://www.firstimpression.live/templates
 - AI Resume Builder Features: https://www.firstimpression.live/features
-- Create Resume Online (Studio): https://www.firstimpression.live/resume
 - Pricing & Usage Limits: https://www.firstimpression.live/pricing
 - About FirstImpression: https://www.firstimpression.live/about-us
 

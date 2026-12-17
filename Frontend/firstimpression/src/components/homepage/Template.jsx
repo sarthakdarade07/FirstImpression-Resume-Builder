@@ -7,6 +7,7 @@ import Resume2 from '../../assets/images/reume/reume-2.webp';
 import Resume3 from '../../assets/images/reume/reume-3.webp';
 import Resume4 from '../../assets/images/reume/reume-4.webp';
 import { routes } from '../../routes/routes';
+import { ssrInitial } from '../../utils/ssrMotion';
 
 const Template = () => {
   const containerVariants = {
@@ -34,7 +35,7 @@ const Template = () => {
         <motion.div 
           className="flex flex-col lg:flex-row items-center gap-16 lg:gap-24"
           variants={containerVariants}
-          initial="hidden"
+          initial={ssrInitial("hidden")}
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
         >
@@ -71,7 +72,7 @@ const Template = () => {
                 Explore professional templates for resume
               </h3>
               <p className="text-gray-500 mb-8">
-                Choose from dozens of expertly crafted templates designed to help you land your dream job faster.
+                Choose from structured, ATS-friendly templates designed to showcase your experience clearly.
               </p>
             </motion.div>
           </div>
